@@ -1,5 +1,9 @@
 import json
+import os
+import signal
 import sqlite3
+import subprocess
+import sys
 import time
 import uuid
 from contextlib import contextmanager
@@ -7,9 +11,8 @@ from contextlib import contextmanager
 from pydantic import Field
 
 from .domain import Conversion, Failure, Request
-from .imaging import convert
-from .scene import Scene, compose
-from .storage import ROOT, digest, read_input
+from .scene import Scene
+from .storage import ROOT, artifact, digest, read_input
 
 
 class Batch(Request):
@@ -107,11 +110,17 @@ def status(job_id, cancel=False, cursor=0):
             )
         )
         rows = c.execute(
-            "SELECT idx,state,result FROM items WHERE job=? ORDER BY idx LIMIT 50 OFFSET ?",
+            "SELECT idx,state,result,attempt,expires FROM items WHERE job=? ORDER BY idx LIMIT 50 OFFSET ?",
             (job_id, cursor),
         )
         items = [
-            {"index": r[0], "state": r[1], "result": json.loads(r[2]) if r[2] else None}
+            {
+                "index": r[0],
+                "state": r[1],
+                "result": json.loads(r[2]) if r[2] else None,
+                "attempt": r[3],
+                "lease_until": r[4] if r[1] == "running" else None,
+            }
             for r in rows
         ]
     state = next((s for s in ("running", "queued", "cancelled") if s in counts), None)
@@ -126,48 +135,122 @@ def status(job_id, cancel=False, cursor=0):
     }
 
 
-def work():
+LEASE_SECONDS = 60
+ITEM_TIMEOUT = 900
+
+
+def claim():
+    """Serialize ownership changes and cap automatic crash recovery at one replay."""
     token = uuid.uuid4().hex
     with db() as c:
+        now = time.time()
         c.execute(
-            "UPDATE items SET state=CASE WHEN attempt>=2 THEN 'failed' ELSE 'queued' END WHERE state='running' AND expires<?",
-            (time.time(),),
+            """UPDATE items SET state=CASE WHEN attempt>=2 THEN 'failed' ELSE 'queued' END,
+               result=CASE WHEN attempt>=2 THEN ? ELSE NULL END,token=NULL,expires=NULL
+               WHERE state='running' AND expires<?""",
+            (json.dumps(Failure("ERR_TIMEOUT", "lease").result()), now),
         )
         row = c.execute(
             "SELECT rowid,* FROM items WHERE state='queued' ORDER BY rowid LIMIT 1"
         ).fetchone()
-        if not row:
-            return False
+        if row is None:
+            return None
         c.execute(
             "UPDATE items SET state='running',token=?,expires=?,attempt=attempt+1 WHERE rowid=?",
-            (token, time.time() + 900, row["rowid"]),
+            (token, now + LEASE_SECONDS, row["rowid"]),
+        )
+        return token, dict(row)
+
+
+def renew(token):
+    with db() as c:
+        now = time.time()
+        return (
+            c.execute(
+                "UPDATE items SET expires=? WHERE token=? AND state='running' AND expires>=?",
+                (now + LEASE_SECONDS, token, now),
+            ).rowcount
+            == 1
         )
 
-    def stopped():
-        with db() as c:
-            return not c.execute(
-                "SELECT 1 FROM items WHERE token=? AND state='running'", (token,)
-            ).fetchone()
 
-    def checked(uri):
-        data = read_input(uri)
-        if digest(data) != json.loads(row["hashes"])[uri]:
-            raise Failure("ERR_CONFLICT")
-        return data
+def complete(token, result):
+    with db() as c:
+        return (
+            c.execute(
+                "UPDATE items SET state=?,result=?,expires=NULL WHERE token=? AND state='running' AND expires>=?",
+                (
+                    "failed" if "error" in result else "succeeded",
+                    json.dumps(result),
+                    token,
+                    time.time(),
+                ),
+            ).rowcount
+            == 1
+        )
 
+
+def prior_output(row):
+    with db() as c:
+        prior = c.execute(
+            """SELECT result FROM items WHERE job=? AND request=? AND hashes=? AND video=? AND state='succeeded' LIMIT 1""",
+            (row["job"], row["request"], row["hashes"], row["video"]),
+        ).fetchone()
+    if prior:
+        result = json.loads(prior[0])
+        try:
+            for uri in result["artifacts"].values():
+                artifact(uri)
+        except Failure:
+            return None
+        return result
+    return None
+
+
+def supervise(token, row, timeout):
+    """Keep native decoders and FFmpeg outside the long-lived queue process."""
+    payload = json.dumps({k: row[k] for k in ("request", "hashes", "video")})
+    deadline = time.monotonic() + timeout
+    with subprocess.Popen(
+        [sys.executable, "-I", "-m", "bpforge.item"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        text=True,
+    ) as child:
+        try:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise Failure("ERR_TIMEOUT", "worker")
+                try:
+                    output, _ = child.communicate(payload, timeout=min(2, remaining))
+                    if child.returncode:
+                        raise Failure("ERR_WORKER")
+                    return json.loads(output)
+                except subprocess.TimeoutExpired:
+                    payload = None
+                    if not renew(token):
+                        raise Failure("ERR_CANCELLED")
+        finally:
+            if child.poll() is None:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+
+def work(timeout=ITEM_TIMEOUT):
+    pair = claim()
+    if not pair:
+        return False
+    token, row = pair
     try:
-        data = json.loads(row["request"])
-        if "input_uri" in data:
-            result = convert(Conversion(**data), reader=checked)
-        else:
-            result = compose(Scene(**data), bool(row["video"]), cancel=stopped)
+        result = prior_output(row) or supervise(token, row, timeout)
     except Failure as e:
         result = e.result()
     except (OSError, ValueError):
         result = Failure("ERR_IO").result()
-    with db() as c:
-        c.execute(
-            "UPDATE items SET state=?,result=? WHERE token=? AND state='running'",
-            ("failed" if "error" in result else "succeeded", json.dumps(result), token),
-        )
+    complete(token, result)
     return True

@@ -2,6 +2,22 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+MESSAGES = {
+    "ERR_INVALID": "Check the request against the command schema.",
+    "ERR_ACCESS": "Check the workspace, URI and file permissions.",
+    "ERR_LIMIT": "Reduce the file size, dimensions or request length.",
+    "ERR_DECODE": "Use a valid supported single-frame image.",
+    "ERR_LAYOUT": "Shorten the text or increase the available space.",
+    "ERR_MASK_EMPTY": "Review the subject mask or select a closed region.",
+    "ERR_CONFLICT": "The input changed or the key belongs to another request.",
+    "ERR_QUEUE_FULL": "Wait for the worker to finish pending items.",
+    "ERR_TIMEOUT": "Check worker health before retrying this item.",
+    "ERR_WORKER": "The render process exited unexpectedly. Inspect the input before retrying.",
+    "ERR_ENCODER": "Check the encoder executable and available storage.",
+    "ERR_IO": "Check workspace permissions and available disk space.",
+    "ERR_CANCELLED": "The job was cancelled.",
+}
+
 
 class Failure(Exception):
     def __init__(self, code, field="request"):
@@ -14,6 +30,7 @@ class Failure(Exception):
             "error": {
                 "code": self.code,
                 "field": self.field,
+                "message": MESSAGES.get(self.code, "Processing failed."),
                 "retryable": self.code in ("ERR_IO", "ERR_QUEUE_FULL", "ERR_TIMEOUT"),
             }
         }

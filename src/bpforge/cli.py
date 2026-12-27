@@ -201,12 +201,20 @@ def main():
     if args.command == "mcp":
         return serve()
     if args.command == "worker":
-        while True:
-            busy = work()
-            if args.once:
-                return
-            if not busy:
-                time.sleep(0.5)
+        try:
+            while True:
+                busy = work()
+                if args.once:
+                    print(json.dumps({"claimed": busy}))
+                    return
+                if not busy:
+                    time.sleep(0.5)
+        except KeyboardInterrupt:
+            return 130
+        except (Failure, OSError, sqlite3.Error) as exc:
+            failure = exc if isinstance(exc, Failure) else Failure("ERR_IO")
+            print(json.dumps(failure.result()), file=sys.stderr)
+            return 1
     try:
         data = {}
         if args.request:

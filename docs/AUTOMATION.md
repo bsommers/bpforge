@@ -64,7 +64,7 @@ In a separate process run `uv run bpforge worker`. Keep one worker per workspace
 2. Persist the job_id. Retry an uncertain batch submission with the same key and identical payload. A changed input or recipe can cause ERR_CONFLICT. For retry-safe video use a one-item annotation batch. Keep source files unchanged until completion.
 3. Send `{"job_id":"REPLACE"}` to status or get_batch_status. Poll queued or running work with bounded backoff, for example 1, 2, 4 then 8 seconds. On timeout return the ID and check the worker before resubmitting. Add cursor from next_cursor until null.
 4. Terminal states are succeeded, partial, failed and cancelled. Preserve item index and inspect every result. Use a new key and failed items only for a partial retry. Cancel with cancel or cancel_batch_job and the job ID. Finished results remain available.
-5. A crashed worker leaves a claim for up to 15 minutes. Restart the worker in the same workspace. The queue retries an expired claim once. Monitor disk space and quarantine unexpected inputs. Use reviewed local data until process isolation and quotas are complete.
+5. Each queued item runs in a separate process with a 15-minute deadline. A healthy supervisor renews its 60-second claim every two seconds. Inspect attempt and lease_until (Unix seconds) for progress. A crashed supervisor leaves a claim for up to 60 seconds. Restart the worker in the same workspace. The queue retries an expired claim once. Monitor disk space and quarantine unexpected inputs. Use reviewed local data until resource isolation and quotas are complete.
 
 ## Error handling
 
@@ -77,6 +77,7 @@ In a separate process run `uv run bpforge worker`. Keep one worker per workspace
 | ERR_LAYOUT | Shorten captions, increase canvas width or remove competing labels. |
 | ERR_CONFLICT | Compare payload and input digests before choosing a new key. |
 | ERR_QUEUE_FULL, ERR_IO, ERR_TIMEOUT | Check worker health and storage. Retry only with a bounded policy. |
+| ERR_WORKER | Inspect the input and worker environment before resubmission. |
 | ERR_ENCODER | Check the bundled FFmpeg executable and output disk. |
 
 Keep artifacts, originals and prompt text out of CI logs. No automatic cleanup, tenant separation, hosted API or remote storage is provided.

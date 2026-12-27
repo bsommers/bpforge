@@ -15,3 +15,7 @@ Development preview on master in private bsommers/bpforge. The user authorized i
 - CLI and MCP share typed inputs. SQLite records item status and source fingerprints. No distributed queue, cache, worker sandbox, persistent artifact quota or guaranteed orphan cleanup. Use trusted local inputs. The [security requirements](SECURITY.md) describe intended protections beyond this preview.
 - Still and motion composition support detail bubbles, normalized callouts, basic title and label, plain subtitles, VTT and silent MP4. Full hatch control, protected-region text layout, font coverage and portable packaged projects remain open.
 - Next prioritize crash recovery, storage limits, labeled evaluation and visual QA before release. Phase 09 remains open. Windows work follows the current POSIX matrix. No publishing or deployment beyond the authorized private Git pushes.
+
+## Queue reliability update
+
+The worker supervises an isolated Python process per queued item, renews leases, rejects stale completions and enforces a 15-minute deadline. Matching completed work within an ordered batch can be reused. A real subprocess exit, timeouts, cancellation and duplicate items are covered by tests. Process separation is not a security sandbox. A crash after publishing files but before the SQLite commit can still leave unreferenced output.

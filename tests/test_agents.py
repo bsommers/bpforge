@@ -226,3 +226,81 @@ def test_captions(scene, header, sep):
     assert work()
     assert execute("status", job)["state"] == "succeeded"
     assert execute("plate", data)["error"]["code"] == "ERR_INVALID"
+
+
+def test_stale_claim(recipe):
+    from bpforge.jobs import claim, complete, renew
+
+    job = submit([recipe])
+    old, _ = claim()
+    assert renew(old)
+    with db() as c:
+        c.execute("UPDATE items SET expires=0")
+    assert not renew(old)
+    assert work()
+    assert not complete(old, {"bad": "stale"})
+    record = execute("status", job)["items"][0]
+    assert record["attempt"] == 2 and record["state"] == "succeeded"
+
+
+def test_worker_timeout(recipe):
+    job = submit([recipe])
+    assert work(timeout=0)
+    item = execute("status", job)["items"][0]
+    assert (
+        item["state"] == "failed" and item["result"]["error"]["code"] == "ERR_TIMEOUT"
+    )
+
+
+def test_duplicate_result(recipe):
+    job = submit([recipe, recipe])
+    assert work() and work()
+    a, b = execute("status", job)["items"]
+    assert a["result"]["artifacts"] == b["result"]["artifacts"]
+
+
+def test_cancel_claim(recipe):
+    from bpforge.jobs import claim, complete, renew
+
+    job = submit([recipe])
+    token, _ = claim()
+    execute("cancel", job)
+    assert not renew(token) and not complete(token, {"bad": "stale"})
+    assert execute("status", job)["state"] == "cancelled"
+
+
+def test_worker_crash_and_recovery(recipe):
+    from bpforge.jobs import claim
+
+    job = submit([recipe])
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from bpforge.jobs import claim; import os; claim(); os._exit(7)",
+        ],
+        check=False,
+        timeout=15,
+    )
+    assert process.returncode == 7
+    assert execute("status", job)["state"] == "running"
+    assert claim() is None
+    with db() as c:
+        c.execute("UPDATE items SET expires=0")
+    assert work()
+    assert execute("status", job)["state"] == "succeeded"
+
+
+def test_worker_once(recipe):
+    job = submit([recipe])
+    binary = Path(sys.executable).with_name("bpforge")
+    for expected in (True, False):
+        result = subprocess.run(
+            [binary, "worker", "--once"],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=20,
+        )
+        assert json.loads(result.stdout) == {"claimed": expected}
+    assert execute("status", job)["state"] == "succeeded"
