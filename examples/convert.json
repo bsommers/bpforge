@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "input_uri": "input://local/demo.png",
+  "architecture": "input://local/demo-building.png",
+  "seed": 42,
+  "overrides": {"line_weight_px": 3, "stipple_density": 68}
+}

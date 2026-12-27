@@ -1,0 +1,103 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from bpforge.cli import MODELS, execute
+
+ROOT = Path(__file__).resolve().parents[1]
+BIN = Path(sys.executable).with_name("bpforge")
+
+
+def call(*args, payload="", expected=0):
+    p = subprocess.run(
+        [BIN, *args],
+        input=payload,
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    assert p.returncode == expected, (p.stdout, p.stderr)
+    return json.loads(p.stdout)
+
+
+def test_discovery():
+    catalog = call("schema")
+    assert catalog["convert"]["tool"] == "convert_image_to_diagram"
+    for model in MODELS.values():
+        assert model.model_json_schema()["additionalProperties"] is False
+    schema = call("schema", "convert")
+    assert "input_uri" in schema["required"]
+    assert schema["$defs"]["Settings"]["properties"]["dot_px"]["maximum"] == 5
+
+
+def test_stdin_and_errors(recipe):
+    result = call("convert", "--request", "-", payload=json.dumps(recipe))
+    path = call(
+        "resolve",
+        "--request",
+        "-",
+        payload=json.dumps({"uri": result["artifacts"]["ink.png"]}),
+    )
+    assert Path(path["path"]).is_file()
+    bad = recipe | {"overrides": {"dot_px": 20}}
+    result = call("convert", "--request", "-", payload=json.dumps(bad), expected=2)
+    assert result["error"]["field"] == "overrides.dot_px"
+    assert result["error"]["message"]
+    assert (
+        call("plate", "--request", "-", payload="{", expected=2)["error"]["field"]
+        == "line 1 column 2"
+    )
+    assert (
+        call("plate", "--request", "-", payload=" " * 1048577, expected=2)["error"][
+            "code"
+        ]
+        == "ERR_INVALID"
+    )
+
+
+def test_dry_run(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    req = ROOT / "examples/convert.json"
+    assert call("convert", "--dry-run", "--request", req)["valid"]
+    assert execute(
+        "batch", {"schema_version": 1, "items": [json.loads(req.read_text())]}, True
+    )["valid"]
+    assert not list(tmp_path.iterdir())
+
+
+def test_demo(tmp_path):
+    import os
+
+    env = os.environ.copy()
+    env["PATH"] = str(BIN.parent) + os.pathsep + env["PATH"]
+
+    def demo():
+        return subprocess.run(
+            [sys.executable, ROOT / "examples/demo.py"],
+            env=env,
+            cwd=tmp_path,
+            text=True,
+            capture_output=True,
+            timeout=30,
+            check=True,
+        )
+
+    result = json.loads(demo().stdout)
+    assert (tmp_path / result["path"]).is_file()
+    assert json.loads(demo().stdout)["ink"] != result["ink"]
+
+
+@pytest.mark.parametrize(
+    "request_data",
+    [
+        {"job_id": "abc"},
+        {"job_id": "f" * 32, "cursor": -1},
+        {"job_id": "f" * 32, "unexpected": True},
+    ],
+)
+def test_invalid_status(request_data):
+    assert execute("status", request_data)["error"]["code"] == "ERR_INVALID"

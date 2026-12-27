@@ -16,6 +16,6 @@ jobs:
         with:
           version: "0.13.6"
       - run: uv sync --locked --python 3.13
-      - run: uv run --offline --locked ruff check src tests
-      - run: uv run --offline --locked ruff format --check src tests
+      - run: uv run --offline --locked ruff check src tests scripts examples
+      - run: uv run --offline --locked ruff format --check src tests scripts examples
       - run: uv run --offline --locked python -m pytest -q

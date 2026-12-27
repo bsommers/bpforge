@@ -132,6 +132,29 @@ def test_stdio(recipe):
             },
         },
     ]
+    messages.extend(
+        [
+            {
+                "id": 4,
+                "method": "resources/read",
+                "params": {"uri": "diagram://presets/clean_facade"},
+            },
+            {"id": 5, "method": "prompts/list", "params": {}},
+            {
+                "id": 6,
+                "method": "resources/read",
+                "params": {"uri": json.loads(p.stdout)["artifacts"]["ink.png"]},
+            },
+            {
+                "id": 7,
+                "method": "tools/call",
+                "params": {
+                    "name": "submit_batch_diagrams",
+                    "arguments": {"request": {"schema_version": 1, "items": [recipe]}},
+                },
+            },
+        ]
+    )
     with subprocess.Popen(
         [sys.executable, "-c", "from bpforge.cli import serve;serve()"],
         stdin=subprocess.PIPE,
@@ -149,6 +172,17 @@ def test_stdio(recipe):
                     assert select.select([server.stdout], [], [], 20)[0]
                     replies.append(json.loads(server.stdout.readline())["result"])
             assert {t["name"] for t in replies[1]["tools"]} == set(TOOLS.values())
+            schema = next(
+                t["inputSchema"]
+                for t in replies[1]["tools"]
+                if t["name"] == "convert_image_to_diagram"
+            )
+            assert "input_uri" in json.dumps(schema)
+            assert json.loads(replies[3]["contents"][0]["text"])["stipple_density"] == 0
+            assert replies[4]["prompts"][0]["name"] == "batch_convert_with_qa"
+            assert replies[5]["contents"][0]["blob"].startswith("iVBOR")
+            job = replies[6]["structuredContent"]
+            assert work() and execute("status", job)["state"] == "succeeded"
             assert hashes(replies[2]["structuredContent"]) == hashes(
                 json.loads(p.stdout)
             )

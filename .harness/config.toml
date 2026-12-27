@@ -15,5 +15,5 @@ required = true
 timeout_seconds = 180
 
 [checks.lint]
-command = [".venv/bin/ruff", "check", "src", "tests"]
+command = [".venv/bin/ruff", "check", "src", "tests", "scripts", "examples"]
 required = true
