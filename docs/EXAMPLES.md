@@ -86,3 +86,14 @@ Expect exit 2, ERR_INVALID and field overrides.dot_px. Set it to 1 and repeat. T
 ## Further examples
 
 For the locally supplied tape dispenser and castle, see [the sample guide](USAGE.md). For the full set of named tools use `uv run bpforge schema`. For a direct MCP request and server launch see [automation](AUTOMATION.md).
+
+## Browse the private plate collection
+
+On the original Mac with both prompt photos and the frozen v1 dev corpus, run the generator once into a fresh .artifacts/showcase directory.
+
+```sh
+uv run --locked python scripts/showcase.py
+uv run --locked python -m http.server 8765 --bind 127.0.0.1 --directory .artifacts/showcase
+```
+
+Open <http://127.0.0.1:8765/> or open .artifacts/showcase/index.html directly. Select a paper style to switch all eleven subjects together. Open any plate at full size. Only rendered images and the page are served. Keep the directory local. If the session service is already running, skip the server command. Stop that service with `launchctl remove local.bpforge.showcase`.

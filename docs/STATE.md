@@ -41,3 +41,5 @@ Across four generated scenes with known masks, IoU ranged from 0.9949 to 0.9981,
 At d26c15d Monster, om1 and bigmac each passed 103 tests through the relay. External codex-harness was unavailable on om1 and bigmac. Local harness structure, product and lint passed. See [native checks](https://github.com/bsommers/bpforge/actions/runs/52115657504).
 
 The additional mixed-batch regression injects ENOSPC during manifest publication in the inline child entry point. It verifies cleanup, preservation of earlier output, successful later rendering of the same variant, partial status and idempotent resubmission. SQLite remains writable in this experiment. Whole-volume exhaustion and abrupt death after publication remain open.
+
+The private showcase on the original Mac contains eleven subjects in seven styles. All 77 HTTP responses matched local PNGs. The [examples guide](EXAMPLES.md) includes regeneration and local serving instructions. The session service ends at logout. The static page works offline.
