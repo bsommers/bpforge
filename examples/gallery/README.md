@@ -2,6 +2,8 @@
 
 Choose a paper style or select any plate to inspect the full image. For interactive switching, open `examples/gallery/index.html` in a browser after cloning.
 
+Compare the harp [before](original/8-navy.png) and [after](8-navy.png) or inspect the [per-subject settings](structure.json).
+
 [Navy](#navy) · [Blue](#blue) · [Black](#black) · [Draft](#draft) · [Tan](#tan) · [Vellum](#vellum) · [Graphite](#graphite)
 
 ## Navy

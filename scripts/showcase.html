@@ -6,7 +6,7 @@ body{margin:auto;max-width:1340px;background:#f6f5ef;color:#122e44;padding:4vw;f
 header,span{font:600 13px monospace;letter-spacing:.09em;text-transform:uppercase}
 header{border-top:3px solid;padding-top:16px;color:#266370}
 h1{font:normal clamp(42px,7vw,90px) Georgia;margin:32px 0 12px;letter-spacing:-.045em}
-nav{display:flex;gap:7px;flex-wrap:wrap;padding:16px 0;background:#f6f5ef;position:sticky;top:0}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:16px 0;background:#f6f5ef;position:sticky;top:0}
 button{border:1px solid #a7b3b6;border-radius:22px;padding:9px 16px;font:inherit;background:none;color:inherit;cursor:pointer}
 button[aria-pressed=true],button:hover{background:#122e44;color:white}
 main{display:grid;grid-template-columns:repeat(6,1fr);gap:28px 2%;margin-top:12px}
@@ -19,16 +19,20 @@ a:hover img{outline:3px solid #278983}
 <header>Blueprint Forge &nbsp; / &nbsp; Study collection 01</header>
 <h1>Rendered plates</h1>
 <p>Two photographs and nine synthetic instrument studies. Choose a paper style, then open a plate at full resolution.</p>
-<nav aria-label="Paper style"><!--styles--></nav>
+<nav aria-label="Paper style"><!--styles--> <label><input id="original" type="checkbox"> Original edges</label> &nbsp; <a href="structure.json">View settings</a></nav>
 <main><!--cards--></main>
 <script>
 const buttons = document.querySelectorAll('button');
-for (const button of buttons) button.onclick = () => {
+const original = document.querySelector('#original');
+function update(button) {
   for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
   for (const card of document.querySelectorAll('main a')) {
-    const path = card.dataset.id + '-' + button.dataset.style + '.png';
+    const path = (original.checked ? 'original/' : '') + card.dataset.id + '-' + button.dataset.style + '.png';
     card.href = path;
     card.querySelector('img').src = path;
   }
-};
+}
+for (const button of buttons) button.onclick = () => update(button);
+original.onchange = () => update(document.querySelector('button[aria-pressed="true"]'));
+update(buttons[0]);
 </script></html>

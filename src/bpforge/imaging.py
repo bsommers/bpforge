@@ -114,7 +114,51 @@ def boundary(mask, width):
     return mask & (cv.distanceTransform(mask.astype("uint8"), cv.DIST_L2, 5) <= width)
 
 
-def render(gray, m, s, seed, section, datum):
+def region_bounds(region, shape):
+    height, width = shape
+    left, top, right, bottom = region.box
+    return (
+        int(left * width),
+        int(top * height),
+        int(np.ceil(right * width)),
+        int(np.ceil(bottom * height)),
+    )
+
+
+def recover_detail(gray, masks, settings, regions, manual):
+    # Nonmaximum suppression keeps parallel strands separate. Use a local
+    # magnitude test so a strong edge elsewhere cannot enable a weak region.
+    fine = cv.GaussianBlur(gray, (3, 3), 0.65)
+    dx = cv.Sobel(fine, cv.CV_16S, 1, 0)
+    dy = cv.Sobel(fine, cv.CV_16S, 0, 1)
+    peaks = cv.Canny(dx, dy, 5, 10)
+    dx, dy = np.abs(dx), np.abs(dy)
+    magnitude = dx + dy
+    levels = np.zeros_like(gray)
+    levels[masks["architecture"]] = settings.detail_recovery
+    for region in regions:
+        left, top, right, bottom = region_bounds(region, gray.shape)
+        area = np.s_[top:bottom, left:right]
+        strength = region.recovery
+        # Gradients point across the stroke. Accept deviations up to about 27 degrees.
+        if region.direction == "vertical":
+            strength = strength * (dx[area] >= 2 * dy[area]).astype("uint8")
+        elif region.direction == "horizontal":
+            strength = strength * (dy[area] >= 2 * dx[area]).astype("uint8")
+        np.maximum(levels[area], strength, out=levels[area])
+    eligible = (
+        masks["architecture"] if manual else masks["subject"] & ~masks["openings"]
+    )
+    levels[~eligible] = 0
+    detail = (levels > 0) & (peaks > 0) & (magnitude >= 112 - levels)
+    if settings.detail_min_pixels == 1:
+        return detail
+    _, labels = cv.connectedComponents(detail.astype("uint8"))
+    sizes = np.bincount(labels.ravel())
+    return detail & (sizes[labels] >= settings.detail_min_pixels)
+
+
+def render(gray, m, s, seed, section, datum, regions=(), manual=False):
     subject = m["subject"]
     arch = m["architecture"]
     width = s.line_weight_px
@@ -124,8 +168,11 @@ def render(gray, m, s, seed, section, datum):
     if section:
         lines = boundary(arch, max(1, width // 2))
     else:
-        edges = cv.morphologyEx(edges, cv.MORPH_CLOSE, np.ones((2, 2), "uint8"))
+        if s.bridge_gaps:
+            edges = cv.morphologyEx(edges, cv.MORPH_CLOSE, np.ones((2, 2), "uint8"))
         lines = (cv.dilate(edges, np.ones((width, width), "uint8")) > 0) & arch
+        if regions or s.detail_recovery:
+            lines |= recover_detail(gray, m, s, regions, manual)
     contour = boundary(subject, width) | boundary(m["openings"], max(1, width // 2))
     if not section and s.anchor_strength:
         high = cv.Canny(
@@ -182,6 +229,10 @@ def convert(req, preview=False, reader=read_input):
             ("terrain", [255, 165, 0]),
         ]:
             overlay[m[zone], :3] = overlay[m[zone], :3] // 2 + np.array(color) // 2
+        if req.structure:
+            for region in req.structure:
+                x, y, r, b = region_bounds(region, gray.shape)
+                cv.rectangle(overlay, (x, y), (r - 1, b - 1), (255, 60, 180, 255), 1)
         Image.fromarray(overlay).save(path / "overlay.png")
         if not preview:
             layers = render(
@@ -191,6 +242,8 @@ def convert(req, preview=False, reader=read_input):
                 req.seed,
                 req.preset == "cross_section_foundation",
                 req.datum,
+                req.structure,
+                req.architecture is not None,
             )
             for name, mask in layers.items():
                 out = Image.new(

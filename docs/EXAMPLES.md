@@ -89,7 +89,7 @@ For the locally supplied tape dispenser and castle, see [the sample guide](USAGE
 
 ## Browse the private plate collection
 
-[Browse all 77 plates](../examples/gallery/README.md) on GitHub. For the interactive version open `examples/gallery/index.html` from a checkout. No server or source images are required.
+[Browse all 77 plates](../examples/gallery/README.md) on GitHub. For the interactive version open `examples/gallery/index.html` from a checkout. Use **Original edges** to compare each plate with the baseline. **View settings** opens the reviewed regions and controls. No server or source images are required.
 
 To regenerate on the original Mac with both prompt photos and the frozen v1 dev corpus, run the generator once into a fresh .artifacts/showcase directory.
 

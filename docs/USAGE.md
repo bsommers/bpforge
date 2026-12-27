@@ -69,3 +69,31 @@ Instead of cues, captions_uri accepts a local plain UTF-8 SRT or WebVTT input. U
 With the two private prompt pairs in inputs/, run `uv run python scripts/samples.py`. It produces annotated drafting studies and updates .artifacts/prompt1-preview.png and .artifacts/prompt2-preview.png. The prompts and target sheets informed the preset choices. The script processes the source photos only. The generated detail views preserve the camera angle. No hidden orthographic views, measurements, handwritten labels or site plans are inferred.
 
 Available scene styles are navy, blue, black, draft, tan, vellum and graphite. These are ink, paper and grid palettes. Vellum uses warm ivory and subdued gray-green ink. It does not simulate physical translucency. Use [the corpus guide](CORPUS.md) to compare styles.
+
+## Preserve fine structure
+
+Start with a baseline and inspect ink.png at native resolution. Use the same crop and seed while tuning. A missing subject silhouette needs a corrected subject mask. For closely spaced details inside the silhouette, try these controls in `overrides`.
+
+| Control | Default | When to change it |
+|---|---|---|
+| bridge_gaps | true | Set false to keep small gaps between strings, window frames or railings. |
+| line_weight_px | 3 | Try 1 for small images. Wide strokes can still merge after gap bridging is disabled. |
+| edge_sensitivity | 55 | Raise toward 75 for weaker primary edges. |
+| simplification | 40 | Lower toward 20 to smooth less before tracing. |
+| detail_recovery | 0 | Raise to 40–70 to add thin strokes across architecture. Leave at zero to recover detail only in named regions. |
+| detail_min_pixels | 12 | Increase to reject small fragments. Decrease for very short features. This counts connected pixels in the added pass only. |
+
+For example, save this request for a harp with strings near the center. Adapt the location to your image.
+
+```json
+{
+  "schema_version": 1,
+  "input_uri": "input://local/harp.png",
+  "overrides": {"line_weight_px": 1, "bridge_gaps": false, "detail_min_pixels": 15},
+  "structure": [
+    {"part": "Parallel strings", "box": [0.38, 0.24, 0.70, 0.76], "direction": "vertical", "recovery": 97}
+  ]
+}
+```
+
+Run `bpforge masks --request harp.json` and inspect the pink boxes in overlay.png. Then run `bpforge convert --request harp.json`. Coordinates are fractions of the cropped image from the top left in left, top, right, bottom order. Use any direction for curves. Pick vertical or horizontal for strokes within roughly 27 degrees of that axis. Lower recovery if wood grain or highlights compete with the part. Check the [gallery settings](../examples/gallery/structure.json) for other examples. The gallery toggle compares complete recipes, so several controls can change together.

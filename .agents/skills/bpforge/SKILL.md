@@ -14,3 +14,7 @@ Run from the workspace that owns inputs/ and .artifacts/. Read docs/USAGE.md for
 ## Corpus and regression work
 
 Read docs/CORPUS.md. Use scripts/corpus.py with a new destination and scripts/audit_corpus.py to verify all digests. For tuning open dev/index.html only. Keep train, test and holdout separate by family. The blue, black, tan, vellum and other palette outputs share the same ink. Never count them as independent samples or training truth. Convert development failures to small synthetic fixtures before changing a stage. Compare to the prior version and document both gains and regressions. Only package or inspect holdout when explicitly conducting the corresponding evaluation or custodial task.
+
+## Vision-guided detail
+
+Use the preserve_visible_structure MCP prompt or docs/USAGE.md when a subject loses fine structure. Inspect the image and preview overlay. Compare visible parts, openings, repeated lines and supports with the baseline ink. Supply tight named structure boxes in normalized cropped coordinates, tuned by part. Review the pink box outlines, then inspect recovered ink for missing lines, doubled edges and texture. Use direction only for nearly horizontal or vertical groups. Prefer a corrected mask where the subject was clipped. Never guess absent parts or send images to another service. The gallery plans are specific to those source images.

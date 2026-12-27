@@ -4,7 +4,7 @@ Create editable monochrome ink, illustrated blueprint plates and silent annotate
 
 ## Rendered examples
 
-[Browse all 77 plates in the gallery](examples/gallery/README.md) or open `examples/gallery/index.html` after cloning to switch between seven paper styles.
+[Browse all 77 plates in the gallery](examples/gallery/README.md) or open `examples/gallery/index.html` after cloning to switch between seven paper styles and compare **Original edges** with guided detail. See [detail controls](docs/USAGE.md#preserve-fine-structure) and the [vision-agent workflow](docs/AUTOMATION.md#vision-guided-conversion).
 
 Castle · Navy | French horn · Tan | Grand piano · Graphite
 --- | --- | ---

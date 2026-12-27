@@ -48,7 +48,24 @@ Percent = Annotated[int, Field(ge=0, le=100)]
 Unit = Annotated[float, Field(ge=0, le=1)]
 
 
+class StructureRegion(Model):
+    part: str = Field(min_length=1, max_length=80, pattern=r"\S")
+    box: list[Unit] = Field(min_length=4, max_length=4)
+    recovery: Percent = 75
+    direction: Literal["any", "vertical", "horizontal"] = "any"
+
+    @model_validator(mode="after")
+    def ordered(self):
+        left, top, right, bottom = self.box
+        if left >= right or top >= bottom:
+            raise ValueError("expected left, top, right, bottom")
+        return self
+
+
 class Settings(Model):
+    bridge_gaps: bool = True
+    detail_recovery: Percent = 0
+    detail_min_pixels: int = Field(12, ge=1, le=512)
     line_weight_px: int = Field(3, ge=1, le=10)
     dot_px: int = Field(1, ge=1, le=5)
     edge_sensitivity: Percent = 55
@@ -78,6 +95,7 @@ class Conversion(Request):
     overrides: Settings = Field(default_factory=Settings)
     seed: int = Field(0, ge=0, lt=2**32)
     crop: list[int] | None = Field(None, min_length=4, max_length=4)
+    structure: list[StructureRegion] = Field(default_factory=list, max_length=32)
     subject: str | None = None
     architecture: str | None = None
     openings: str | None = None
@@ -98,6 +116,10 @@ class Conversion(Request):
             self.subject and self.architecture and self.openings
         ):
             raise ValueError("section masks required")
+        if self.preset == "cross_section_foundation" and (
+            self.structure or self.overrides.detail_recovery
+        ):
+            raise ValueError("edge recovery is for photographic presets")
         if self.paper == ("black" if self.invert else "white"):
             raise ValueError("invisible ink")
         return self

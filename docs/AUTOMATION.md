@@ -81,3 +81,7 @@ In a separate process run `uv run bpforge worker`. Keep one worker per workspace
 | ERR_ENCODER | Check the bundled FFmpeg executable and output disk. |
 
 Keep artifacts, originals and prompt text out of CI logs. No automatic cleanup, tenant separation, hosted API or remote storage is provided.
+
+## Vision-guided conversion
+
+Request the MCP prompt `preserve_visible_structure` from a vision-capable client. The calling agent identifies visible parts from the authorized image and preview, compares baseline ink, proposes named regions, then inspects the result. If the client lacks vision, supply reviewed regions directly. See the [request example](USAGE.md#preserve-fine-structure). The same fields work in masks, convert and batch. A part label documents intent. Geometry, direction and strength control recovery. The renderer uses local image gradients and never sends images to a model. Ordinary CLI conversions do not run a vision agent.

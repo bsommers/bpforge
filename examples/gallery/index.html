@@ -6,7 +6,7 @@ body{margin:auto;max-width:1340px;background:#f6f5ef;color:#122e44;padding:4vw;f
 header,span{font:600 13px monospace;letter-spacing:.09em;text-transform:uppercase}
 header{border-top:3px solid;padding-top:16px;color:#266370}
 h1{font:normal clamp(42px,7vw,90px) Georgia;margin:32px 0 12px;letter-spacing:-.045em}
-nav{display:flex;gap:7px;flex-wrap:wrap;padding:16px 0;background:#f6f5ef;position:sticky;top:0}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:16px 0;background:#f6f5ef;position:sticky;top:0}
 button{border:1px solid #a7b3b6;border-radius:22px;padding:9px 16px;font:inherit;background:none;color:inherit;cursor:pointer}
 button[aria-pressed=true],button:hover{background:#122e44;color:white}
 main{display:grid;grid-template-columns:repeat(6,1fr);gap:28px 2%;margin-top:12px}
@@ -19,16 +19,20 @@ a:hover img{outline:3px solid #278983}
 <header>Blueprint Forge &nbsp; / &nbsp; Study collection 01</header>
 <h1>Rendered plates</h1>
 <p>Two photographs and nine synthetic instrument studies. Choose a paper style, then open a plate at full resolution.</p>
-<nav aria-label="Paper style"><button aria-pressed="true" data-style="navy">Navy</button><button aria-pressed="false" data-style="blue">Blue</button><button aria-pressed="false" data-style="black">Black</button><button aria-pressed="false" data-style="draft">Draft</button><button aria-pressed="false" data-style="tan">Tan</button><button aria-pressed="false" data-style="vellum">Vellum</button><button aria-pressed="false" data-style="graphite">Graphite</button></nav>
+<nav aria-label="Paper style"><button aria-pressed="true" data-style="navy">Navy</button><button aria-pressed="false" data-style="blue">Blue</button><button aria-pressed="false" data-style="black">Black</button><button aria-pressed="false" data-style="draft">Draft</button><button aria-pressed="false" data-style="tan">Tan</button><button aria-pressed="false" data-style="vellum">Vellum</button><button aria-pressed="false" data-style="graphite">Graphite</button> <label><input id="original" type="checkbox"> Original edges</label> &nbsp; <a href="structure.json">View settings</a></nav>
 <main><a data-id="1" href="1-navy.png"><img src="1-navy.png" alt="Castle" width="1440" height="960"><span>01 &nbsp; / &nbsp; Castle</span></a><a data-id="2" href="2-navy.png"><img src="2-navy.png" alt="Tape dispenser" width="1440" height="960"><span>02 &nbsp; / &nbsp; Tape dispenser</span></a><a data-id="3" href="3-navy.png"><img src="3-navy.png" alt="Violin" width="840" height="840"><span>03 &nbsp; / &nbsp; Violin</span></a><a data-id="4" href="4-navy.png"><img src="4-navy.png" alt="Drum" width="840" height="840"><span>04 &nbsp; / &nbsp; Drum</span></a><a data-id="5" href="5-navy.png"><img src="5-navy.png" alt="French horn" width="840" height="840"><span>05 &nbsp; / &nbsp; French horn</span></a><a data-id="6" href="6-navy.png"><img src="6-navy.png" alt="Concertina" width="840" height="840"><span>06 &nbsp; / &nbsp; Concertina</span></a><a data-id="7" href="7-navy.png"><img src="7-navy.png" alt="Acoustic guitar" width="840" height="840"><span>07 &nbsp; / &nbsp; Acoustic guitar</span></a><a data-id="8" href="8-navy.png"><img src="8-navy.png" alt="Harp" width="840" height="840"><span>08 &nbsp; / &nbsp; Harp</span></a><a data-id="9" href="9-navy.png"><img src="9-navy.png" alt="Alto saxophone" width="840" height="840"><span>09 &nbsp; / &nbsp; Alto saxophone</span></a><a data-id="10" href="10-navy.png"><img src="10-navy.png" alt="Glockenspiel" width="840" height="840"><span>10 &nbsp; / &nbsp; Glockenspiel</span></a><a data-id="11" href="11-navy.png"><img src="11-navy.png" alt="Grand piano" width="840" height="840"><span>11 &nbsp; / &nbsp; Grand piano</span></a></main>
 <script>
 const buttons = document.querySelectorAll('button');
-for (const button of buttons) button.onclick = () => {
+const original = document.querySelector('#original');
+function update(button) {
   for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
   for (const card of document.querySelectorAll('main a')) {
-    const path = card.dataset.id + '-' + button.dataset.style + '.png';
+    const path = (original.checked ? 'original/' : '') + card.dataset.id + '-' + button.dataset.style + '.png';
     card.href = path;
     card.querySelector('img').src = path;
   }
-};
+}
+for (const button of buttons) button.onclick = () => update(button);
+original.onchange = () => update(document.querySelector('button[aria-pressed="true"]'));
+update(buttons[0]);
 </script></html>

@@ -103,6 +103,10 @@ def test_cli_errors(recipe):
 
 
 def test_stdio(recipe):
+    recipe = recipe | {
+        "structure": [{"part": "spire", "box": [0.43, 0, 0.57, 0.45]}],
+        "overrides": {"bridge_gaps": False},
+    }
     p = cli("convert", recipe)
     assert p.returncode == 0
 
@@ -155,6 +159,13 @@ def test_stdio(recipe):
             },
         ]
     )
+    messages.append(
+        {
+            "id": 8,
+            "method": "prompts/get",
+            "params": {"name": "preserve_visible_structure"},
+        }
+    )
     with subprocess.Popen(
         [sys.executable, "-c", "from bpforge.cli import serve;serve()"],
         stdin=subprocess.PIPE,
@@ -180,6 +191,8 @@ def test_stdio(recipe):
             assert "input_uri" in json.dumps(schema)
             assert json.loads(replies[3]["contents"][0]["text"])["stipple_density"] == 0
             assert replies[4]["prompts"][0]["name"] == "batch_convert_with_qa"
+            assert "structure" in schema["$defs"]["Conversion"]["properties"]
+            assert "overlay.png" in replies[7]["messages"][0]["content"]["text"]
             assert replies[5]["contents"][0]["blob"].startswith("iVBOR")
             job = replies[6]["structuredContent"]
             assert work() and execute("status", job)["state"] == "succeeded"

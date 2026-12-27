@@ -1,0 +1,288 @@
+{
+  "Castle": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 42,
+      "line_weight_px": 2,
+      "edge_sensitivity": 55,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Battlements and windows",
+        "box": [
+          0.2,
+          0.09,
+          0.78,
+          0.58
+        ],
+        "recovery": 28,
+        "direction": "any"
+      },
+      {
+        "part": "Gateway and bridge",
+        "box": [
+          0.61,
+          0.45,
+          0.94,
+          0.71
+        ],
+        "recovery": 55,
+        "direction": "any"
+      }
+    ]
+  },
+  "Tape dispenser": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 42,
+      "line_weight_px": 2,
+      "edge_sensitivity": 55,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Roll and spindle",
+        "box": [
+          0.31,
+          0.11,
+          0.59,
+          0.53
+        ],
+        "recovery": 76,
+        "direction": "any"
+      },
+      {
+        "part": "Blade and housing seam",
+        "box": [
+          0.68,
+          0.26,
+          0.87,
+          0.68
+        ],
+        "recovery": 66,
+        "direction": "any"
+      }
+    ]
+  },
+  "Violin": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Strings and bridge",
+        "box": [
+          0.38,
+          0.15,
+          0.76,
+          0.65
+        ],
+        "recovery": 57,
+        "direction": "any"
+      }
+    ]
+  },
+  "Drum": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Rim and tension rods",
+        "box": [
+          0.1,
+          0.38,
+          0.91,
+          0.84
+        ],
+        "recovery": 40,
+        "direction": "any"
+      }
+    ]
+  },
+  "French horn": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Valve tubing",
+        "box": [
+          0.56,
+          0.32,
+          0.96,
+          0.61
+        ],
+        "recovery": 46,
+        "direction": "any"
+      }
+    ]
+  },
+  "Concertina": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Folds of bellows",
+        "box": [
+          0.42,
+          0.16,
+          0.9,
+          0.81
+        ],
+        "recovery": 72,
+        "direction": "any"
+      }
+    ]
+  },
+  "Acoustic guitar": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Strings, sound hole and frets",
+        "box": [
+          0.27,
+          0.29,
+          0.65,
+          0.68
+        ],
+        "recovery": 74,
+        "direction": "any"
+      }
+    ]
+  },
+  "Harp": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Parallel strings",
+        "box": [
+          0.38,
+          0.24,
+          0.7,
+          0.76
+        ],
+        "recovery": 97,
+        "direction": "vertical"
+      }
+    ]
+  },
+  "Alto saxophone": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Keywork",
+        "box": [
+          0.2,
+          0.16,
+          0.63,
+          0.89
+        ],
+        "recovery": 28,
+        "direction": "any"
+      }
+    ]
+  },
+  "Glockenspiel": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Bar divisions and fasteners",
+        "box": [
+          0.06,
+          0.19,
+          0.95,
+          0.83
+        ],
+        "recovery": 60,
+        "direction": "any"
+      }
+    ]
+  },
+  "Grand piano": {
+    "overrides": {
+      "bridge_gaps": false,
+      "detail_recovery": 0,
+      "detail_min_pixels": 15,
+      "line_weight_px": 1,
+      "edge_sensitivity": 72,
+      "simplification": 40
+    },
+    "structure": [
+      {
+        "part": "Keyboard",
+        "box": [
+          0.06,
+          0.48,
+          0.51,
+          0.68
+        ],
+        "recovery": 96,
+        "direction": "any"
+      },
+      {
+        "part": "Lid prop and soundboard",
+        "box": [
+          0.31,
+          0.08,
+          0.86,
+          0.49
+        ],
+        "recovery": 83,
+        "direction": "any"
+      }
+    ]
+  }
+}

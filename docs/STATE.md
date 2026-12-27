@@ -45,3 +45,7 @@ The additional mixed-batch regression injects ENOSPC during manifest publication
 The private showcase on the original Mac contains eleven subjects in seven styles. All 77 HTTP responses matched local PNGs. The [examples guide](EXAMPLES.md) includes regeneration and local serving instructions. The session service ends at logout. The static page works offline.
 
 The user authorized including the rendered showcase in the private repository. The root README links to a GitHub Markdown gallery, and examples/gallery/index.html switches styles offline. The 77 approved plates are an exception to local-only artifact storage. Source images, generated datasets and intermediate masks remain local.
+
+## Structure-guided gallery
+
+Vision review identified regions for eleven subjects. High global sensitivity picked up grain on the tape dispenser and guitar. The reviewed recipes use local recovery, connected-pixel filtering and thinner base strokes. All 77 baseline PNGs reproduced byte for byte before the gallery refresh. The interactive gallery compares 77 guided plates with these originals. The parallel-strand fixture tests weak-edge separation, and blank regions produce no recovered strokes. The controls cannot recover absent evidence or guarantee the right number of strings. Independent visual assessment remains open.

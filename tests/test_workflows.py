@@ -120,7 +120,8 @@ def test_guide_requests(tmp_path, monkeypatch):
     assert config["mcpServers"]["bpforge"]["args"][-1] == "mcp"
     assert execute("convert", mcp["arguments"]["request"], True)["valid"]
     assert execute("batch", batch, True)["valid"]
-    (still,) = snippets("USAGE.md")
+    still, guided = snippets("USAGE.md")
+    assert execute("convert", guided, True)["valid"]
     assert execute("plate", still, True)["valid"]
     assert execute("animate", still, True)["valid"]
 
@@ -198,7 +199,9 @@ def test_gallery_checkout():
         for style in re.findall('data-style="([a-z]+)"', page)
     }
     assert len(plates) == 77
-    assert plates == set(re.findall(r"\]\(([^)]+\.png)\)", markdown))
-    for name in plates:
+    assert plates | {"original/8-navy.png"} == set(
+        re.findall(r"\]\(([^)]+\.png)\)", markdown)
+    )
+    for name in plates | {f"original/{name}" for name in plates}:
         with Image.open(gallery / name) as image:
             image.verify()
