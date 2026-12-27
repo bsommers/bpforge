@@ -20,6 +20,11 @@ echo '{"schema_version":1,"input_uri":"input://local/castle.jpg"}' |
   uv run --locked bpforge convert --request -
 ```
 
+- [Purpose](docs/PURPOSE.md) describes the production workflow and its limits.
+- [Examples](docs/EXAMPLES.md) cover mask review, clips, batch polling and layer export.
+- [System guide](docs/SYSTEM.md) covers installation, supervision, backup and recovery.
+- [Architecture](docs/ARCHITECTURE.md) maps the processes and data flow.
+- [Compositor handoff](docs/INTEROP.md) discusses using the output with HyperFrames.
 - [Illustrator guide](docs/USAGE.md) covers presets, masks, detail sheets and animation.
 - [Automation guide](docs/AUTOMATION.md) covers CLI, MCP, job recovery and errors.
 - [Agent skill](.agents/skills/bpforge/SKILL.md) gives coding agents the operating workflow.

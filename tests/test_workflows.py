@@ -123,3 +123,57 @@ def test_guide_requests(tmp_path, monkeypatch):
     (still,) = snippets("USAGE.md")
     assert execute("plate", still, True)["valid"]
     assert execute("animate", still, True)["valid"]
+
+
+def test_pipeline_export(tmp_path):
+    import hashlib
+    import os
+
+    env = os.environ.copy()
+    env["PATH"] = str(BIN.parent) + os.pathsep + env["PATH"]
+    with subprocess.Popen([BIN, "worker"], env=env, cwd=tmp_path) as worker:
+        try:
+            command = [sys.executable, ROOT / "examples/pipeline.py", "sheet"]
+            result = subprocess.run(
+                command,
+                env=env,
+                cwd=tmp_path,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=45,
+            )
+            assert len(json.loads(result.stdout)["variants"]) == 2
+            folder = tmp_path / "sheet"
+            hashes = json.loads((folder / "layers.json").read_text())["hashes"]
+            assert set(hashes) == {"ink.png", "lines.png", "grain.png", "contour.png"}
+            for name, checksum in hashes.items():
+                assert (
+                    hashlib.sha256((folder / name).read_bytes()).hexdigest() == checksum
+                )
+            assert (
+                subprocess.run(
+                    command,
+                    env=env,
+                    cwd=tmp_path,
+                    check=False,
+                    capture_output=True,
+                    timeout=10,
+                ).returncode
+                == 2
+            )
+        finally:
+            worker.terminate()
+
+
+def test_tracked_document_links():
+    import re
+
+    for doc in [
+        ROOT / "README.md",
+        *(ROOT / "docs").glob("*.md"),
+        ROOT / "inputs/README.md",
+    ]:
+        for target in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+            if not target.startswith("https://"):
+                assert (doc.parent / target.split("#")[0]).exists(), (doc.name, target)

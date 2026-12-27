@@ -17,3 +17,4 @@
 - D10 Target CPython 3.13 on macOS 15 Intel and ARM64 plus Ubuntu 24.04 x86-64 and ARM64. Windows needs a safe alternative to directory-relative file descriptors and portable subprocess tests.
 - D11 Use one validated request model per operation across terminal, stdin, JSON Schema and MCP. Keep artifact resolution local to the CLI. Run a separate durable worker so disconnects do not lose queued items.
 - D12 Add a cream drafting style and magnified details from the two local prompt pairs. Preserve visible projection and label the sample plates as unscaled. Treat the pairs as development data because they influenced tuning.
+- D13 Keep HyperFrames optional. Export registered transparent PNGs with verified hashes. A renderer-specific composition adapter should follow a demonstrated production need and a consumer-side render test.
