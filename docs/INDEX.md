@@ -20,3 +20,5 @@
 The original conversation and images under raw-spec/ are local references. Preserve them unchanged. Tests use generated fixtures.
 
 For synthetic training and held-out evaluation, see [corpus management](CORPUS.md).
+
+Resume from the [session checkpoint](CHECKPOINT.md) for the latest cross-repository handoff.

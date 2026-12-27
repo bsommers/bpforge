@@ -27,3 +27,7 @@ The example pipeline now exercises two-variant submission, bounded polling, URI 
 ## Fleet and synthetic studies
 
 The pinned 3a7d3b4 revision passed 86 product tests, lint, formatting and demo rendering on three independently addressed machines via the Linux relay, including a verified Git bundle for the second Linux host. Remote harness executables were unavailable. These results precede the palette additions. Synthetic v1 contains 70 pairs with seven regression palettes per case. The holdout remains separate. No model training, ground-truth accuracy measurement or release approval is implied.
+
+## Session handoff · 2026-12-27
+
+See [CHECKPOINT](CHECKPOINT.md) for the verified 556133d fleet results, companion repository revisions, local data boundary and next work.
