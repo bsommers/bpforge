@@ -162,3 +162,18 @@ def test_preview(recipe):
     assert json.loads(artifact(r["artifacts"]["manifest.json"]).read_text())["inputs"][
         "input_uri"
     ]
+
+
+def test_bright_clouds_differ_from_uniform_backdrop():
+    from bpforge.domain import Settings
+    from bpforge.imaging import masks
+
+    rgba = np.full((100, 160, 4), 255, dtype=np.uint8)
+    rgba[:, :, :3] = 225
+    rgba[10:70, 30:90, :3] = 190
+    rgba[75:, :, :3] = 70
+    subject = masks({"input_uri": rgba}, Settings())[1]["subject"]
+    assert subject[30, 50]
+    rgba[:10, ::2, :3] = 195
+    subject = masks({"input_uri": rgba}, Settings())[1]["subject"]
+    assert not subject[30, 50]

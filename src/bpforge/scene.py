@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from pydantic import Field, model_validator
 
 from .domain import Failure, Model, Request, Unit
+from .drafting import Detail, detail_strip
 from .storage import artifact, finish, publish
 
 
@@ -75,6 +76,7 @@ class Scene(Request):
     cues: list[Cue] = Field(default_factory=list, max_length=256)
     burn_in: bool = True
     drift: bool = False
+    details: list[Detail] = Field(default_factory=list, max_length=3)
 
     @model_validator(mode="after")
     def timing(self):
@@ -131,11 +133,12 @@ class Plate:
         t = n * 1000 / s.fps
         im = self.bg.copy()
         w, h = im.size
-        scale = min(w * 0.85 / self.alpha.width, h * 0.68 / self.alpha.height) * (
-            1 + 0.08 * n / s.frames if s.drift else 1
-        )
+        viewport = w * 0.70 if s.details else w
+        scale = min(
+            viewport * 0.85 / self.alpha.width, h * 0.68 / self.alpha.height
+        ) * (1 + 0.08 * n / s.frames if s.drift else 1)
         size = tuple(max(1, round(v * scale)) for v in self.alpha.size)
-        x, y = (w - size[0]) // 2, (h - size[1]) // 2
+        x, y = round((viewport - size[0]) / 2), (h - size[1]) // 2
         for region in s.highlights:
             opacity = region.opacity(t)
             if not opacity:
@@ -153,6 +156,9 @@ class Plate:
             self.alpha.resize(size, Image.Resampling.LANCZOS),
         )
         draw = ImageDraw.Draw(im)
+
+        if s.details:
+            detail_strip(im, self.alpha, s.details, self.color, (x, y, *size))
 
         def text(value, pos, anchor, px, limit, caption=False):
             font = ImageFont.load_default(size=max(11, px))

@@ -96,3 +96,14 @@ def test_interrupted(scene, monkeypatch, cancel):
     with pytest.raises(Failure, match="ERR_CANCELLED" if cancel else "ERR_ENCODER"):
         compose(Scene(**scene), True, cancel=lambda: cancel)
     assert set(ROOT.iterdir()) == before
+
+
+def test_detail_strip(scene):
+    detail = {"x": 0.5, "y": 0.5, "radius": 0.1, "label": "Arch"}
+    a = Plate(Scene(**scene, details=[detail])).frame(0)
+    b = Plate(Scene(**scene, details=[detail | {"x": 0.05}])).frame(0)
+    assert (
+        a.crop((310, 105, 345, 135)).tobytes() != b.crop((310, 105, 345, 135)).tobytes()
+    )
+    with pytest.raises(ValidationError):
+        Scene(**scene, details=[detail] * 4)

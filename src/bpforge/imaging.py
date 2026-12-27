@@ -55,7 +55,7 @@ def masks(data, settings):
         candidate = (gray > 143) & (
             (hsv[:, :, 1] < 50) | ((hsv[:, :, 0] > 90) & (hsv[:, :, 0] < 125))
         )
-        if np.median(gray[0]) > 215:
+        if np.median(gray[0]) > 215 and gray[: max(1, len(gray) // 16)].std() < 9:
             candidate = (gray > 207) & (hsv[:, :, 1] < 19)
             candidate[gray.shape[0] // 2 :] |= gray[gray.shape[0] // 2 :] > 143
         _, labels = cv.connectedComponents(candidate.astype("uint8"))
