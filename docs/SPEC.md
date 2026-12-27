@@ -7,10 +7,10 @@ FR-001 · How to read the references
 
 | Evidence | What to reproduce | What to avoid |
 |---|---|---|
-| [Source](../raw-spec/images/image-1.jpg) | Keep the spire, repeated buttresses, wooded slope and visible stone boundaries. Exclude the distant fields, water and sky. | The portrait capture includes a large dark lower border. Warn and offer a crop. Never assume all dark pixels are empty. |
-| [Perspective](../raw-spec/images/image-0.jpg) | Long roof ridges, narrow open windows, fine irregular grain, strong vertical retaining walls and sparse curved approach lines | Tracing every brick or leaf, solid white roofs, automatic invention of missing walls |
-| [Callout](../raw-spec/images/image-2.jpg) | Local amber patch on the left ledge below the church, luminous edge, readable adjacent white strokes, two short caption lines above | Tinting the whole hill or baking text into the ink |
-| [Section](../raw-spec/images/image-3.jpg) and [large capture](../raw-spec/images/3rd-ref-cross-section-elevation-rendering.jpeg) | Stepped skyline, two rows of open arches, bright grain near the cut, thinning toward a level datum, detached lower-right structure, fine hatch below the datum and in selected voids | Filling vaults, dropping small intentional components or copying screen skew, black bars and compression artifacts |
+| Source (`image-1.jpg`) | Keep the spire, repeated buttresses, wooded slope and visible stone boundaries. Exclude the distant fields, water and sky. | The portrait capture includes a large dark lower border. Warn and offer a crop. Never assume all dark pixels are empty. |
+| Perspective (`image-0.jpg`) | Long roof ridges, narrow open windows, fine irregular grain, strong vertical retaining walls and sparse curved approach lines | Tracing every brick or leaf, solid white roofs, automatic invention of missing walls |
+| Callout (`image-2.jpg`) | Local amber patch on the left ledge below the church, luminous edge, readable adjacent white strokes, two short caption lines above | Tinting the whole hill or baking text into the ink |
+| Section (`image-3.jpg`) and large capture (`3rd-ref-cross-section-elevation-rendering.jpeg`) | Stepped skyline, two rows of open arches, bright grain near the cut, thinning toward a level datum, detached lower-right structure, fine hatch below the datum and in selected voids | Filling vaults, dropping small intentional components or copying screen skew, black bars and compression artifacts |
 
 These are style references. Camera angles, silhouette and framing differ. Never score the source against the plate by pixel subtraction. Keep the source viewpoint. Label user-drawn additions separately in provenance. No survey accuracy, inferred floor plans or automatic reconstruction of hidden rooms.
 
@@ -53,3 +53,7 @@ NFR-002 Target CPU p95 ≤30 s for one warm 1080p conversion and ≤2 GiB peak w
 NFR-003 A title edit must reuse ink. A cancelled or interrupted export must never expose a partial deliverable.
 
 Release scope runs through Phase 09. Optional extensions in Phase 10 require separate evidence. A GUI, generative view synthesis, audio production and publishing are outside this build.
+
+## Drafting sheets
+
+The local dispenser and castle pairs add cream gridded paper, blue linework and labeled circular detail views. A detail is a registered crop from the same image. Supplied photographs do not justify invented dimensions, plans, elevations or scales. The current sample plates explicitly identify themselves as unscaled photo studies.

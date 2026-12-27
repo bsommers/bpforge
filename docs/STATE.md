@@ -1,11 +1,17 @@
-# Project state · 2026-12-26
+# Project state · 2026-12-27
 
-Initial discovery and design drafted. Git master has no commits. Starter documents, harness, skills and reference directories were untracked at discovery. No application package, CI, product tests, server or deployment configuration was present. The project owner retains design and release decisions.
+Development preview on master in private bsommers/bpforge. The user authorized implementation, tests and phase pushes. Inputs, rendered artifacts and the original raw-spec/ and spec/ reference materials remain local. Repository root started without commits or CI.
 
-Read the Gemini export and inspected all five images in raw-spec/images. The separate JPEG in spec/ matches the large reference byte for byte. Source and target differ in viewpoint. See [specification](SPEC.md) and [decisions](DECISIONS.md) for the implications.
+## Evidence
 
-Initialized a dependency-free uv workspace with CPython 3.13.18. The external harness previously reported Python 3.15.2, structure only and no bubblewrap. Do not assume sandbox isolation. The current machine inventory in .harness/milestones.json covers discovery and planning only. Future phases use descriptive phase numbers until real checks are registered. The harness rejected unregistered milestone IDs during drafting.
+- Inspected the Gemini export, all five original references and two additional local prompt, source and target triples. The large section JPEG also exists under spec/ with identical bytes. Source perspectives differ from target diagrams. The sample scripts never use target pixels to generate results.
+- The [native workflow](https://github.com/bsommers/bpforge/actions/runs/52059842219) passed all four runners at 4021d93. The harness requires structure, product tests and lint. Evidence records live under .harness/evidence/. The bpforge skill passed quick_validate.
+- On Apple Silicon CPython 3.13.18, the local 1080p experiment at 2a7ff39 measured p95 of 0.536 s for the dispenser and 0.643 s for the castle over 20 warm conversions each. Peak process RSS was 329 MiB. Both images informed tuning. This is exploratory evidence only.
+- Manual review showed the bright roll initially disappeared. The uniform-background branch recovered its outline. A regression test distinguishes bright clouds from a uniform backdrop. Review the remaining cast shadow and distant terrain before final art.
 
-Evidence lives in .harness/evidence/ after verification. See [verification](VERIFICATION.md) for check scope. No new evaluation photos were present at intake. No measured quality or timing claims. Model and font rights, codec availability and benchmark host remain unverified.
+## Current coverage and gaps
 
-Next after design approval is M03, starting with mandatory offline fixtures and mask registration. Inventory new inputs locally when available. Keep [governance](GOVERNANCE.md) in force.
+- Ink and section layers, preset controls and mask overlays work. Automatic masks are heuristic. Held-out ground truth, segmentation accuracy, color-managed profiles, authored floor paths and protected corner tests are outstanding.
+- CLI and MCP share typed inputs. SQLite records item status and source fingerprints. No distributed queue, cache, worker sandbox, persistent artifact quota or guaranteed orphan cleanup. Use trusted local inputs. The [security requirements](SECURITY.md) describe intended protections beyond this preview.
+- Still and motion composition support detail bubbles, normalized callouts, basic title and label, plain subtitles, VTT and silent MP4. Full hatch control, protected-region text layout, font coverage and portable packaged projects remain open.
+- Next prioritize crash recovery, storage limits, labeled evaluation and visual QA before release. Phase 09 remains open. Windows work follows the current POSIX matrix. No publishing or deployment beyond the authorized private Git pushes.

@@ -1,6 +1,6 @@
 # Build plan
 
-The phases M01 and M02 are the existing harness milestones. M03 and later phases are proposed implementation slices. Register each with its required executable checks before starting it. Keep structure required. Stop a slice on failed acceptance, unapproved contract changes or unsafe input handling.
+The milestones M01 through M08 are registered with the harness. The implementation covers the core workflows. See [state](STATE.md) for remaining work before release evaluation. Keep structure and product checks required.
 
 M01 Discovery
 --------------------

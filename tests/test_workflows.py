@@ -101,3 +101,25 @@ def test_demo(tmp_path):
 )
 def test_invalid_status(request_data):
     assert execute("status", request_data)["error"]["code"] == "ERR_INVALID"
+
+
+def test_guide_requests(tmp_path, monkeypatch):
+    import re
+
+    monkeypatch.chdir(tmp_path)
+
+    def snippets(doc):
+        return [
+            json.loads(chunk)
+            for chunk in re.findall(
+                r"```json\n(.*?)\n```", (ROOT / "docs" / doc).read_text(), re.DOTALL
+            )
+        ]
+
+    config, mcp, batch = snippets("AUTOMATION.md")
+    assert config["mcpServers"]["bpforge"]["args"][-1] == "mcp"
+    assert execute("convert", mcp["arguments"]["request"], True)["valid"]
+    assert execute("batch", batch, True)["valid"]
+    (still,) = snippets("USAGE.md")
+    assert execute("plate", still, True)["valid"]
+    assert execute("animate", still, True)["valid"]

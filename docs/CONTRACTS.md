@@ -1,6 +1,6 @@
 # Proposed v1 contracts
 
-CON-001 Preserve documented public behavior. No product API exists yet. Freeze schemas with examples and parity tests before exposing each operation. Require schema_version 1 in persisted JSON. Reject unknown request keys and invalid combinations. Readers tolerate additive response fields. Breaking changes require a new version and approval.
+CON-001 Preserve documented public behavior. This document describes target v1 behavior. Use [automation](AUTOMATION.md) and bpforge schema for the implemented subset. Requests reject unknown keys. Readers tolerate additive response fields. Breaking changes require approval.
 
 ## Shared conversion request
 

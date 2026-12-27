@@ -11,3 +11,9 @@
 | D07 Millisecond cues and one frame evaluator | Avoids inconsistent seconds and milliseconds in the draft. Pin fonts and test layout independently of codecs. Defer alpha WebM until downstream compatibility is tested. |
 | D08 Local originals and frozen evaluation splits | Protects source material and avoids tuning against tests. Synthetic fixtures keep clean checkouts verifiable. |
 | D09 Reviewable selections | Point and box helpers return candidates. Defer language grounding until ambiguous selections and model provenance can be evaluated. |
+
+## Implementation updates
+
+- D10 Target CPython 3.13 on macOS 15 Intel and ARM64 plus Ubuntu 24.04 x86-64 and ARM64. Windows needs a safe alternative to directory-relative file descriptors and portable subprocess tests.
+- D11 Use one validated request model per operation across terminal, stdin, JSON Schema and MCP. Keep artifact resolution local to the CLI. Run a separate durable worker so disconnects do not lose queued items.
+- D12 Add a cream drafting style and magnified details from the two local prompt pairs. Preserve visible projection and label the sample plates as unscaled. Treat the pairs as development data because they influenced tuning.

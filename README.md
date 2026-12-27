@@ -1,15 +1,28 @@
 # Blueprint Forge · bpforge
 
-Turn photographs and authored sections into editable architectural illustrations for documentary graphics. Planned interfaces include a local CLI and an MCP server for agents.
+Create editable monochrome ink, illustrated blueprint plates and silent annotated clips from local photographs or authored masks. Use the CLI from a terminal or pipeline, or connect an agent through the local MCP server.
 
-**Design stage.** The uv workspace and engineering harness are initialized. Rendering and server commands are proposed.
+## First render
 
-Start with the [project guide](docs/INDEX.md). With uv, Python 3.13 and codex-harness on PATH, run
+From the repository root with uv installed, run
 
 ```sh
 uv sync --locked
-uv run --locked codex-harness validate
-uv run --locked codex-harness verify
+uv run --locked python examples/demo.py
 ```
 
-Place development, test and benchmark images in [inputs/](inputs/README.md). Originals stay local by default.
+Open the PNG named by the returned `path`. The demo generates a tower and mask in `inputs/`, renders a plate and leaves its layers in `.artifacts/`. It needs no private images, hosted model or API key.
+
+To try another photo, place it in `inputs/` and replace `castle.jpg` below.
+
+```sh
+echo '{"schema_version":1,"input_uri":"input://local/castle.jpg"}' |
+  uv run --locked bpforge convert --request -
+```
+
+- [Illustrator guide](docs/USAGE.md) covers presets, masks, detail sheets and animation.
+- [Automation guide](docs/AUTOMATION.md) covers CLI, MCP, job recovery and errors.
+- [Agent skill](.agents/skills/bpforge/SKILL.md) gives coding agents the operating workflow.
+- [Engineering guide](docs/INDEX.md) tracks requirements, design and verification.
+
+**Development preview.** Native checks target Python 3.13 on macOS 15+ and Linux on Intel/AMD and ARM64. Windows is planned. Review automatic masks before production use. Images preserve the visible projection. Accurate measurements and hidden geometry require independent evidence.

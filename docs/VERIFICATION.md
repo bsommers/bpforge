@@ -1,6 +1,18 @@
 # Verification
 
-Run the [README commands](../README.md) from the root. The installed harness checks structure only. Before M03 add mandatory offline fixture tests to the harness, then add integration, visual and performance checks as each capability lands. Never count missing local samples as a successful benchmark.
+After uv sync --locked, run these checks from the repository root.
+
+```sh
+uv run --offline --locked python -m pytest -q
+uv run --offline --locked ruff check src tests examples scripts
+uv run --offline --locked ruff format --check src tests examples scripts
+uv run --offline --locked codex-harness validate
+uv run --offline --locked codex-harness verify
+```
+
+The last two commands require codex-harness on PATH. The harness requires structure, product tests and lint. The native CI matrix runs the product tests, lint and formatting independently on macOS 15 and Ubuntu 24.04, both x86-64 and ARM64. Test inputs are generated in temporary workspaces. No secrets, sample photos or network requests are required after dependency installation.
+
+Run uv run python scripts/benchmark.py with the two local development photos for the 1080p timing experiment. Results replace .artifacts/benchmark.json. The first run per case includes filesystem and codec effects in a shared process. Peak RSS covers the whole experiment. Never count missing local samples as a successful benchmark.
 
 ## Image intake
 

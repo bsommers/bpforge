@@ -1,6 +1,6 @@
 # Acceptance register
 
-Only AC-001 and AC-002 are mapped to the current harness. Structure alone cannot establish visual quality.
+The harness maps AC-001 through AC-008 to shared checks. A green run proves the executed assertions only. Consult [state](STATE.md) for open qualitative and operational criteria.
 
 AC-001 FR-001 · Inventory documents exist, local links resolve and all five images are accounted for.
 
