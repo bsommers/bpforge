@@ -1,0 +1,86 @@
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class Failure(Exception):
+    def __init__(self, code, field="request"):
+        self.code = code
+        self.field = field
+        super().__init__(code)
+
+    def result(self):
+        return {
+            "error": {
+                "code": self.code,
+                "field": self.field,
+                "retryable": self.code in ("ERR_IO", "ERR_QUEUE_FULL", "ERR_TIMEOUT"),
+            }
+        }
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+
+class Request(Model):
+    schema_version: Literal[1]
+
+
+Percent = Annotated[int, Field(ge=0, le=100)]
+Unit = Annotated[float, Field(ge=0, le=1)]
+
+
+class Settings(Model):
+    line_weight_px: int = Field(3, ge=1, le=10)
+    dot_px: int = Field(1, ge=1, le=5)
+    edge_sensitivity: Percent = 55
+    simplification: Percent = 40
+    stipple_density: Percent = 65
+    shadow_cutoff: Percent = 15
+    anchor_strength: Percent = 75
+    arch_threshold: float = Field(0.5, ge=0.1, le=0.9)
+
+
+PRESETS = {
+    "aerial_monument": {},
+    "dense_foliage_cliff": {"stipple_density": 80},
+    "clean_facade": {"stipple_density": 0},
+    "cross_section_foundation": {"line_weight_px": 5},
+}
+
+
+class Conversion(Request):
+    input_uri: str
+    preset: Literal[
+        "aerial_monument",
+        "dense_foliage_cliff",
+        "clean_facade",
+        "cross_section_foundation",
+    ] = "aerial_monument"
+    overrides: Settings = Field(default_factory=Settings)
+    seed: int = Field(0, ge=0, lt=2**32)
+    crop: list[int] | None = Field(None, min_length=4, max_length=4)
+    subject: str | None = None
+    architecture: str | None = None
+    openings: str | None = None
+    datum: Unit = 1
+    output_format: Literal["png"] = "png"
+    paper: Literal["transparent", "black", "white"] = "transparent"
+    invert: bool = False
+
+    @property
+    def settings(self):
+        return Settings(
+            **(PRESETS[self.preset] | self.overrides.model_dump(exclude_unset=True))
+        )
+
+    @model_validator(mode="after")
+    def validate_mode(self):
+        if self.preset == "cross_section_foundation" and not (
+            self.subject and self.architecture and self.openings
+        ):
+            raise ValueError("section masks required")
+        if self.paper == ("black" if self.invert else "white"):
+            raise ValueError("invisible ink")
+        return self
