@@ -34,8 +34,8 @@ All three projects have local MCP registrations and skills on Monster. RepoGraph
 
 ## Next work
 
-1. On the original Mac run uv run python scripts/audit_corpus.py .artifacts/synthetic-v1. Review only the dev gallery for tuning. Record failure cases for pale objects, shadows, distant terrain and thin outlines. Add small generated regression tests before changing masks.
-2. Compare the new and baseline outputs using [verification](VERIFICATION.md). Acquire independent labeled real images before accuracy claims. Improve storage quotas and orphan recovery before unattended release.
+1. Phase 09 now has a studio mask regression suite and a reproducible [development comparison](VERIFICATION.md). The original Mac has nine comparison panels in .artifacts/phase09-reviewed/. Preserve the frozen corpus. Use only dev for tuning.
+2. Next add failure injection for storage exhaustion and verify recovery of mixed batches. Continue reviewing residual guitar shadows and distant terrain. Independent labeled real photos and human review are still needed for accuracy claims.
 3. Keep HyperFrames optional via [layer export](INTEROP.md). Browser-side rendering is untested.
 
 ## Local assets

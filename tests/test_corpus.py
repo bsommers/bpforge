@@ -105,3 +105,35 @@ def test_audit_detects_modified_asset(tmp_path):
         cmd, capture_output=True, text=True, check=False, timeout=10
     )
     assert result.returncode and "checksum mismatch" in result.stderr
+
+
+def test_compare_dev(tmp_path):
+    sheets(tmp_path)
+    assert pack(tmp_path, "--include-holdout").returncode == 0
+    dataset = tmp_path / "dataset"
+    (dataset / "holdout/manifest.jsonl").write_text("unreadable")
+
+    def review(dest):
+        return subprocess.run(
+            [sys.executable, SCRIPT.with_name("compare_dev.py"), dataset, dest],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=35,
+            check=False,
+        )
+
+    out = tmp_path / "review"
+    result = review(out)
+    assert result.returncode == 0, result.stderr
+    [row] = json.loads((out / "changes.json").read_text())
+    assert row["unchanged"] and row["added"] == row["removed"] == 0
+    assert (out / row["panel"]).exists()
+    assert review(out).returncode != 0
+    alias = tmp_path / "alias"
+    alias.symlink_to(dataset, target_is_directory=True)
+    assert review(alias / "nested").returncode != 0
+    (dataset / "dev" / row["id"] / "ink.png").write_bytes(b"bad")
+    failed = tmp_path / "failed"
+    assert "baseline changed" in review(failed).stderr
+    assert not failed.exists()

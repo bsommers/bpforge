@@ -23,3 +23,15 @@ Use dev for preset changes. Reserve test for frozen comparisons. Review a contac
 ## Repeatability and performance
 
 Use generated, redistributable fixtures for mandatory tests. Keep local image reports private. Compare the same digest list, seed, preset and environment across revisions. Record CPU, RAM, OS, Python, lock digest, backend, thread count and revision. For bench use fixed aspect-fit 1080p canvases, one worker, one cold run and 20 warm uncached conversions per case. Include decode through durable PNG write. Report cold time, median, nearest-rank p95, peak RSS, failures and batch throughput separately. Run full-resolution stress cases separately. Block promotion on NFR-002 failure or unexplained visual regression.
+
+## Review a mask change
+
+On the machine holding the frozen corpus, choose a new output directory for each run.
+
+```sh
+uv run --locked python scripts/compare_dev.py .artifacts/synthetic-v1 .artifacts/review-01
+```
+
+Read panels left to right as source, approximate style reference, frozen ink and current ink. Only the source enters conversion. The script checks development image hashes before rendering and publishes the directory after all cases succeed. It rejects existing destinations and paths inside the corpus. The JSON array on stdout and in changes.json maps each ID to its panel, warnings and counts of added and removed nontransparent pixels. Unchanged refers to ink coverage only. These counts locate changes for inspection. The style reference lacks pixel registration and cannot establish segmentation accuracy.
+
+Run `uv run --locked python -m pytest tests/test_subject.py -q` on any checkout for generated masks with known truth. The cases measure subject intersection over union, the fraction of background falsely included and recall on a one-pixel tip.

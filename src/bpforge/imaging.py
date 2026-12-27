@@ -55,11 +55,38 @@ def masks(data, settings):
         candidate = (gray > 143) & (
             (hsv[:, :, 1] < 50) | ((hsv[:, :, 0] > 90) & (hsv[:, :, 0] < 125))
         )
-        if np.median(gray[0]) > 215 and gray[: max(1, len(gray) // 16)].std() < 9:
-            candidate = (gray > 207) & (hsv[:, :, 1] < 19)
-            candidate[gray.shape[0] // 2 :] |= gray[gray.shape[0] // 2 :] > 143
+        # A studio sweep can be lighter or darker than the object. Follow
+        # smooth shadows, but stop at sharp transitions, including fine spires.
+        strip = gray[: max(1, len(gray) // 16)]
+        low, level, high = np.percentile(strip, [10, 50, 90])
+        studio = (
+            level >= 195
+            and high - low <= 14
+            and np.median(hsv[: len(strip), :, 1]) < 25
+        )
+        if studio:
+            distance = cv.absdiff(gray, int(level))
+            variation = cv.morphologyEx(
+                gray, cv.MORPH_GRADIENT, np.ones((3, 3), "uint8")
+            )
+            candidate = (hsv[:, :, 1] < 24) & (
+                (distance <= 14)
+                | (
+                    (distance <= 65)
+                    & (variation <= 10)
+                    & (cv.erode(variation, np.ones((3, 3), "uint8")) > 0)
+                )
+            )
         _, labels = cv.connectedComponents(candidate.astype("uint8"))
         subject = ~np.isin(labels, np.unique(labels[0][candidate[0]]))
+        if studio:
+            # Quantized gradients leave tiny islands on soft shadows. Retain
+            # detached high-contrast marks even when they are a single pixel.
+            del labels
+            _, components = cv.connectedComponents(subject.astype("uint8"))
+            area = np.bincount(components.ravel())
+            sharp = np.bincount(components[variation > 20], minlength=len(area))
+            subject &= ((area > 64) | (sharp > 0))[components]
     if not subject.any():
         raise Failure("ERR_MASK_EMPTY")
     if "architecture" in data:
@@ -67,7 +94,7 @@ def masks(data, settings):
     else:
         warnings.append("review_architecture")
         r, g, b = cv.split(rgb.astype("int16"))
-        green = (g > b + 6) & (g >= r - 14)
+        green = (g > b + 6) & (g >= r - 14) & (2 * g > r + b + 6)
         texture = cv.blur(cv.absdiff(gray, cv.GaussianBlur(gray, (5, 5), 0)), (17, 17))
         arch = subject & ~green & (texture < 25 * (1 - settings.arch_threshold))
     holes = data.get("openings", np.zeros_like(subject)) & subject

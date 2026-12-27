@@ -31,3 +31,9 @@ The pinned 3a7d3b4 revision passed 86 product tests, lint, formatting and demo r
 ## Session handoff · 2026-12-27
 
 See [CHECKPOINT](CHECKPOINT.md) for the verified 556133d fleet results, companion repository revisions, local data boundary and next work.
+
+## Phase 09 studio masks · 2026-12-27
+
+Replayed all nine dev recipes after auditing 770 corpus files. Neutral studio backgrounds now use local contrast and top-edge connectivity to follow smooth shadows. The foliage rule protects cream surfaces after visual review caught excess drumhead texture. Some guitar shadow noise remains. No training or holdout tuning occurred.
+
+Across four generated scenes with known masks, IoU ranged from 0.9949 to 0.9981, background leakage stayed below 0.17% and tip recall was 100%. Three of these scenes missed the IoU target before the change. Independent real-world accuracy remains open. On the Mac, 20 warm 1080p runs per development image measured p95 of 0.496 s and 0.604 s respectively for dispenser and castle. Peak process RSS reached 380 MiB. The historical 329 MiB measurement came from an earlier revision under separate conditions.
