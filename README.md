@@ -2,6 +2,14 @@
 
 Create editable monochrome ink, illustrated blueprint plates and silent annotated clips from local photographs or authored masks. Use the CLI from a terminal or pipeline, or connect an agent through the local MCP server.
 
+## Rendered examples
+
+[Browse all 77 plates in the gallery](examples/gallery/README.md) or open `examples/gallery/index.html` after cloning to switch between seven paper styles.
+
+Castle · Navy | French horn · Tan | Grand piano · Graphite
+--- | --- | ---
+[![Castle](examples/gallery/1-navy.png)](examples/gallery/1-navy.png) | [![French horn](examples/gallery/5-tan.png)](examples/gallery/5-tan.png) | [![Grand piano](examples/gallery/11-graphite.png)](examples/gallery/11-graphite.png)
+
 ## First render
 
 From the repository root with uv installed, run

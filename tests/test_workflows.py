@@ -177,3 +177,28 @@ def test_tracked_document_links():
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if not target.startswith("https://"):
                 assert (doc.parent / target.split("#")[0]).exists(), (doc.name, target)
+
+
+def test_gallery_checkout():
+    import re
+    import runpy
+
+    from PIL import Image
+
+    gallery = ROOT / "examples/gallery"
+    markdown = (gallery / "README.md").read_text()
+    assert (
+        markdown
+        == runpy.run_path(str(ROOT / "scripts/showcase.py"))["github_gallery"]()
+    )
+    page = (gallery / "index.html").read_text()
+    plates = {
+        f"{subject}-{style}.png"
+        for subject in re.findall('data-id="([0-9]+)"', page)
+        for style in re.findall('data-style="([a-z]+)"', page)
+    }
+    assert len(plates) == 77
+    assert plates == set(re.findall(r"\]\(([^)]+\.png)\)", markdown))
+    for name in plates:
+        with Image.open(gallery / name) as image:
+            image.verify()

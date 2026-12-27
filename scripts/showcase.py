@@ -56,9 +56,42 @@ def examples():
         yield name, raw, Conversion(**row["recipe"])
 
 
+def github_gallery():
+    lines = [
+        "# Rendered examples",
+        "",
+        (
+            "Choose a paper style or select any plate to inspect the full image. "
+            "For interactive switching, open `examples/gallery/index.html` in a browser after cloning."
+        ),
+        "",
+        " · ".join(f"[{style.title()}](#{style})" for style in PALETTES),
+    ]
+    for style in PALETTES:
+        lines.extend(["", f"## {style.title()}", ""])
+        plates = []
+        for i, name in enumerate(("Castle", "Tape dispenser", *NAMES), 1):
+            path = f"{i}-{style}.png"
+            plates.append(f"[![{name} in {style}]({path})]({path})")
+        lines.extend(
+            ["Castle | Tape dispenser", "--- | ---", " | ".join(plates[:2]), ""]
+        )
+        for start in range(2, 11, 3):
+            lines.extend(
+                [
+                    " | ".join(NAMES[start - 2 : start + 1]),
+                    "--- | --- | ---",
+                    " | ".join(plates[start : start + 3]),
+                    "",
+                ]
+            )
+    return "\n".join(lines)
+
+
 def build(out):
     out = out.absolute()
     out.mkdir(parents=True, exist_ok=False)
+    (out / "README.md").write_text(github_gallery())
     cards = []
     for i, (name, raw, recipe) in enumerate(examples(), 1):
         with tempfile.TemporaryDirectory() as work, chdir(work):

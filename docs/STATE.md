@@ -43,3 +43,5 @@ At d26c15d Monster, om1 and bigmac each passed 103 tests through the relay. Exte
 The additional mixed-batch regression injects ENOSPC during manifest publication in the inline child entry point. It verifies cleanup, preservation of earlier output, successful later rendering of the same variant, partial status and idempotent resubmission. SQLite remains writable in this experiment. Whole-volume exhaustion and abrupt death after publication remain open.
 
 The private showcase on the original Mac contains eleven subjects in seven styles. All 77 HTTP responses matched local PNGs. The [examples guide](EXAMPLES.md) includes regeneration and local serving instructions. The session service ends at logout. The static page works offline.
+
+The user authorized including the rendered showcase in the private repository. The root README links to a GitHub Markdown gallery, and examples/gallery/index.html switches styles offline. The 77 approved plates are an exception to local-only artifact storage. Source images, generated datasets and intermediate masks remain local.

@@ -89,11 +89,13 @@ For the locally supplied tape dispenser and castle, see [the sample guide](USAGE
 
 ## Browse the private plate collection
 
-On the original Mac with both prompt photos and the frozen v1 dev corpus, run the generator once into a fresh .artifacts/showcase directory.
+[Browse all 77 plates](../examples/gallery/README.md) on GitHub. For the interactive version open `examples/gallery/index.html` from a checkout. No server or source images are required.
+
+To regenerate on the original Mac with both prompt photos and the frozen v1 dev corpus, run the generator once into a fresh .artifacts/showcase directory.
 
 ```sh
 uv run --locked python scripts/showcase.py
 uv run --locked python -m http.server 8765 --bind 127.0.0.1 --directory .artifacts/showcase
 ```
 
-Open <http://127.0.0.1:8765/> or open .artifacts/showcase/index.html directly. Select a paper style to switch all eleven subjects together. Open any plate at full size. Only rendered images and the page are served. Keep the directory local. If the session service is already running, skip the server command. Stop that service with `launchctl remove local.bpforge.showcase`.
+Open <http://127.0.0.1:8765/> or open .artifacts/showcase/index.html directly. Select a paper style to switch all eleven subjects together. Open any plate at full size. Keep the source photos and development corpus local. If the session service is already running, skip the server command. Stop that service with `launchctl remove local.bpforge.showcase`.
