@@ -1,0 +1,21 @@
+name: Product checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.6"
+      - run: uv sync --locked --python 3.13
+      - run: uv run --offline --locked ruff check src tests
+      - run: uv run --offline --locked ruff format --check src tests
+      - run: uv run --offline --locked python -m pytest -q
