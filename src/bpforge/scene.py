@@ -68,9 +68,23 @@ class Highlight(Interval):
         return x * x * (3 - 2 * x)
 
 
+# ink, paper, minor grid, major grid, zoom inset, divisions per canvas height
+PALETTES = {
+    "navy": ("#f5fbff", "#092643", "#163e5b", "#163e5b", "#092643", 14),
+    "blue": ("#f5ffff", "#11458b", "#205299", "#3268a6", "#113f80", 32),
+    "black": ("#faf9ef", "#101216", "#1a1d23", "#2c3039", "#101216", 24),
+    "draft": ("#203b59", "#f6e6c9", "#dfd2bb", "#cdbfa5", "#f8ecd6", 36),
+    "tan": ("#442a19", "#dcb883", "#d1ae7c", "#bd9969", "#e6c491", 28),
+    "vellum": ("#38473c", "#f5f0d9", "#ebe5cb", "#d7d5ba", "#fbf8e8", 40),
+    "graphite": ("#252931", "#fafafa", "#eaedf1", "#d8dde4", "#ffffff", 32),
+}
+
+
 class Scene(Request):
     diagram_uri: str
-    style: Literal["navy", "draft"] = "navy"
+    style: Literal["navy", "blue", "black", "draft", "tan", "vellum", "graphite"] = (
+        "navy"
+    )
     title: str = Field("", max_length=128)
     label: str = Field("", max_length=128)
     width: int = Field(1920, ge=320, le=3840, multiple_of=2)
@@ -114,13 +128,12 @@ class Plate:
         if self.alpha.getextrema() == (255, 255):
             raise Failure("ERR_INVALID", "transparent ink required")
         w, h = s.width, s.height
-        draft = s.style == "draft"
-        self.color = "#203b59" if draft else "#f5fbff"
-        self.bg = Image.new("RGB", (w, h), "#f6e6c9" if draft else "#092643")
+        self.color, paper, minor, major, self.inset, divisions = PALETTES[s.style]
+        self.bg = Image.new("RGB", (w, h), paper)
         draw = ImageDraw.Draw(self.bg)
-        unit = max(10, h // (36 if draft else 14))
+        unit = max(10, h // divisions)
         for i in range(0, max(w, h), unit):
-            col = ("#dfd2bb" if i % (unit * 5) else "#cdbfa5") if draft else "#163e5b"
+            col = minor if i % (unit * 5) else major
             draw.line((i, 0, i, h), col)
             draw.line((0, i, w, i), col)
         pad = h // 32
@@ -180,7 +193,9 @@ class Plate:
         draw = ImageDraw.Draw(im)
 
         if s.details:
-            detail_strip(im, self.alpha, s.details, self.color, (x, y, *size))
+            detail_strip(
+                im, self.alpha, s.details, self.color, (x, y, *size), self.inset
+            )
 
         def text(value, pos, anchor, px, limit, caption=False):
             font = ImageFont.load_default(size=max(11, px))

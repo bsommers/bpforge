@@ -107,3 +107,19 @@ def test_detail_strip(scene):
     )
     with pytest.raises(ValidationError):
         Scene(**scene, details=[detail] * 4)
+
+
+def test_all_palettes(scene):
+    from bpforge.scene import PALETTES
+
+    schema = Scene.model_json_schema()
+    assert set(schema["properties"]["style"]["enum"]) == set(PALETTES)
+    images = set()
+    for style in PALETTES:
+        spec = Scene(
+            **scene,
+            style=style,
+            details=[{"label": "Window", "radius": 0.1, "x": 0.4, "y": 0.3}],
+        )
+        images.add(Plate(spec).frame(0).tobytes())
+    assert len(images) == len(PALETTES)

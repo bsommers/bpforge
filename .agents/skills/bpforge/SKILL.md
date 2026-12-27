@@ -10,3 +10,7 @@ Run from the workspace that owns inputs/ and .artifacts/. Read docs/USAGE.md for
 - Inspect overlay.png from masks before committing a preset to a batch. Warnings indicate uncertain classifications. Use supplied aligned masks to correct them. Never infer dimensions, hidden sections or calibrated views from a photo.
 - Preserve the ink.png URI. Use it as diagram_uri for selections and scenes. Inspect a frame inside the highlighted interval. Report the resolved preview path or artifact URI and any quality limitations.
 - For queued work ensure a worker is running in the same workspace. Reuse the same idempotency key for identical batch retries. Poll with backoff and a deadline, page through results, inspect failures and return unfinished job IDs on timeout. Never cancel unrelated jobs.
+
+## Corpus and regression work
+
+Read docs/CORPUS.md. Use scripts/corpus.py with a new destination and scripts/audit_corpus.py to verify all digests. For tuning open dev/index.html only. Keep train, test and holdout separate by family. The blue, black, tan, vellum and other palette outputs share the same ink. Never count them as independent samples or training truth. Convert development failures to small synthetic fixtures before changing a stage. Compare to the prior version and document both gains and regressions. Only package or inspect holdout when explicitly conducting the corresponding evaluation or custodial task.

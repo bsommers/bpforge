@@ -18,3 +18,5 @@
 3. Reconcile [state](STATE.md) with Git, [acceptance](ACCEPTANCE.md), [verification](VERIFICATION.md) and [governance](GOVERNANCE.md).
 
 The original conversation and images under raw-spec/ are local references. Preserve them unchanged. Tests use generated fixtures.
+
+For synthetic training and held-out evaluation, see [corpus management](CORPUS.md).

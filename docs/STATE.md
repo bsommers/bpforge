@@ -23,3 +23,7 @@ The worker supervises an isolated Python process per queued item, renews leases,
 At c687858 all 84 tests passed locally and [the four native CI jobs passed](https://github.com/bsommers/bpforge/actions/runs/52060324568). A 1080p worker smoke test produced 90 frames over 3 seconds. CI reported deprecated action runtimes, so the workflow now pins Node 24 action revisions. GitHub hosts the private code and generated fixture tests only. Local sample art and benchmark outputs remain outside Git.
 
 The example pipeline now exercises two-variant submission, bounded polling, URI resolution, a fresh export directory and file digest verification. HyperFrames interoperability is documented at the asset level only. Browser rendering has not been verified.
+
+## Fleet and synthetic studies
+
+The pinned 3a7d3b4 revision passed 86 product tests, lint, formatting and demo rendering on three independently addressed machines via the Linux relay, including a verified Git bundle for the second Linux host. Remote harness executables were unavailable. These results precede the palette additions. Synthetic v1 contains 70 pairs with seven regression palettes per case. The holdout remains separate. No model training, ground-truth accuracy measurement or release approval is implied.

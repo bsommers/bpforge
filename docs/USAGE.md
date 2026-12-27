@@ -67,3 +67,5 @@ Instead of cues, captions_uri accepts a local plain UTF-8 SRT or WebVTT input. U
 ## Local development references
 
 With the two private prompt pairs in inputs/, run `uv run python scripts/samples.py`. It produces annotated drafting studies and updates .artifacts/prompt1-preview.png and .artifacts/prompt2-preview.png. The prompts and target sheets informed the preset choices. The script processes the source photos only. The generated detail views preserve the camera angle. No hidden orthographic views, measurements, handwritten labels or site plans are inferred.
+
+Available scene styles are navy, blue, black, draft, tan, vellum and graphite. These are ink, paper and grid palettes. Vellum uses warm ivory and subdued gray-green ink. It does not simulate physical translucency. Use [the corpus guide](CORPUS.md) to compare styles.

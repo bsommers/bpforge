@@ -13,7 +13,7 @@ class Detail(Model):
     label: str = Field(min_length=1, max_length=32)
 
 
-def detail_strip(im, alpha, details, color, transform):
+def detail_strip(im, alpha, details, color, transform, inset):
     x, y, sw, sh = transform
     w, h = im.size
     draw = ImageDraw.Draw(im)
@@ -38,7 +38,7 @@ def detail_strip(im, alpha, details, color, transform):
         draw.line([(px, py), (cx - r - h * 0.03, cy), (cx - r, cy)], color, line)
         draw.ellipse((px - 3, py - 3, px + 3, py + 3), color)
         im.paste(
-            "#f8ecd6" if color == "#203b59" else "#092643",
+            inset,
             (cx - r, cy - r, cx + r, cy + r),
             bubble,
         )
