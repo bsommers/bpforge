@@ -37,3 +37,7 @@ See [CHECKPOINT](CHECKPOINT.md) for the verified 556133d fleet results, companio
 Replayed all nine dev recipes after auditing 770 corpus files. Neutral studio backgrounds now use local contrast and top-edge connectivity to follow smooth shadows. The foliage rule protects cream surfaces after visual review caught excess drumhead texture. Some guitar shadow noise remains. No training or holdout tuning occurred.
 
 Across four generated scenes with known masks, IoU ranged from 0.9949 to 0.9981, background leakage stayed below 0.17% and tip recall was 100%. Three of these scenes missed the IoU target before the change. Independent real-world accuracy remains open. On the Mac, 20 warm 1080p runs per development image measured p95 of 0.496 s and 0.604 s respectively for dispenser and castle. Peak process RSS reached 380 MiB. The historical 329 MiB measurement came from an earlier revision under separate conditions.
+
+At d26c15d Monster, om1 and bigmac each passed 103 tests through the relay. External codex-harness was unavailable on om1 and bigmac. Local harness structure, product and lint passed. See [native checks](https://github.com/bsommers/bpforge/actions/runs/52115657504).
+
+The additional mixed-batch regression injects ENOSPC during manifest publication in the inline child entry point. It verifies cleanup, preservation of earlier output, successful later rendering of the same variant, partial status and idempotent resubmission. SQLite remains writable in this experiment. Whole-volume exhaustion and abrupt death after publication remain open.

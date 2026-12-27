@@ -304,3 +304,41 @@ def test_worker_once(recipe):
         )
         assert json.loads(result.stdout) == {"claimed": expected}
     assert execute("status", job)["state"] == "succeeded"
+
+
+def test_batch_manifest_disk_full(recipe, monkeypatch):
+    import errno
+
+    from bpforge.item import render_item
+    from bpforge.jobs import claim, complete
+    from bpforge.storage import ROOT
+
+    variant = recipe | {"openings": "input://local/openings.png"}
+    job = submit([recipe, variant, variant])
+    assert work()
+    published = set(ROOT.iterdir())
+    assert sum(p.is_dir() for p in published) == 1
+    token, row = claim()
+
+    def full(path, *args, **kwargs):
+        assert path.name == "manifest.json"
+        assert (path.parent / "ink.png").is_file()
+        raise OSError(errno.ENOSPC, "no space left")
+
+    # Run the child entry point inline to inject a late write failure.
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", full)
+        failure = render_item(row)
+    assert failure["error"]["code"] == "ERR_IO"
+    assert complete(token, failure)
+    assert set(ROOT.iterdir()) == published
+    assert work() and not work()
+    status = execute("status", job)
+    assert status["state"] == "partial"
+    first, failed, recovered = [item["result"] for item in status["items"]]
+    assert failed == failure
+    for result in (first, recovered):
+        assert artifact(result["artifacts"]["ink.png"]).stat().st_size > 0
+    assert sum(p.is_dir() for p in ROOT.iterdir()) == 2
+    assert submit([recipe, variant, variant]) == job
+    assert not work()

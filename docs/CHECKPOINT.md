@@ -35,7 +35,7 @@ All three projects have local MCP registrations and skills on Monster. RepoGraph
 ## Next work
 
 1. Phase 09 now has a studio mask regression suite and a reproducible [development comparison](VERIFICATION.md). The original Mac has nine comparison panels in .artifacts/phase09-reviewed/. Preserve the frozen corpus. Use only dev for tuning.
-2. Next add failure injection for storage exhaustion and verify recovery of mixed batches. Continue reviewing residual guitar shadows and distant terrain. Independent labeled real photos and human review are still needed for accuracy claims.
+2. Mixed-batch manifest exhaustion is covered. Next exercise SQLite write failures and orphan recovery after publication. Continue reviewing residual guitar shadows and distant terrain. Independent labeled real photos and human review are still needed for accuracy claims.
 3. Keep HyperFrames optional via [layer export](INTEROP.md). Browser-side rendering is untested.
 
 ## Local assets
