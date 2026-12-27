@@ -8,9 +8,12 @@ from .domain import PRESETS, Conversion, Failure, Settings
 from .imaging import convert
 from .jobs import Batch, status, submit, work
 from .scene import Scene, compose
+from .selection import Selection, select_mask
 from .storage import artifact
+from .subtitles import load_cues
 
 TOOLS = {
+    "select": "generate_highlight_mask",
     "convert": "convert_image_to_diagram",
     "masks": "preview_segmentation_masks",
     "presets": "list_style_presets",
@@ -23,6 +26,18 @@ TOOLS = {
 }
 
 
+def resolve_captions(data):
+    if not isinstance(data, dict):
+        raise Failure("ERR_INVALID")
+    if "captions_uri" not in data:
+        return data
+    args = data.copy()
+    uri = args.pop("captions_uri")
+    if "cues" in args or not isinstance(uri, str):
+        raise Failure("ERR_INVALID")
+    return args | {"cues": load_cues(uri)}
+
+
 def execute(command, request):
     try:
         if (
@@ -30,6 +45,8 @@ def execute(command, request):
             or len(json.dumps(request, allow_nan=False)) > 1048576
         ):
             raise Failure("ERR_INVALID")
+        if command == "select":
+            return select_mask(Selection(**request))
         if command == "presets":
             return {k: Settings(**v).model_dump() for k, v in PRESETS.items()}
         if command in ("status", "cancel"):
@@ -44,6 +61,13 @@ def execute(command, request):
             )
         if command in ("convert", "masks"):
             return convert(Conversion(**request), command == "masks")
+        if command in ("animate", "plate"):
+            request = resolve_captions(request)
+        if command == "annotate-batch":
+            items = request.get("items")
+            if not isinstance(items, list) or len(items) > 100:
+                raise Failure("ERR_INVALID")
+            request = request | {"items": [resolve_captions(i) for i in items]}
         if command == "plate":
             args = request.copy()
             frame = args.pop("frame", 0)
@@ -87,6 +111,23 @@ def serve():
     @app.resource("diagram://artifacts/{key}/{asset}")
     def fetch(key: str, asset: str) -> bytes:
         return artifact(f"diagram://artifacts/{key}/{asset}").read_bytes()
+
+    @app.resource("diagram://presets/{name}")
+    def preset(name: str) -> str:
+        return json.dumps(execute("presets", {})[name])
+
+    @app.resource("diagram://jobs/{job_id}/manifest")
+    def manifest(job_id: str) -> str:
+        result = status(job_id)
+        while result["next_cursor"] is not None:
+            page = status(job_id, cursor=result["next_cursor"])
+            result["items"].extend(page["items"])
+            result["next_cursor"] = page["next_cursor"]
+        return json.dumps(result)
+
+    @app.prompt()
+    def batch_convert_with_qa() -> str:
+        return "List presets. Preview masks on representative samples, inspect overlays and correct uncertain masks before submitting the batch. Poll status and review failures."
 
     app.run()
 

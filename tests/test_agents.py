@@ -154,3 +154,41 @@ def test_stdio(recipe):
             )
         finally:
             server.stdin.close()
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [{"bbox": [0.2, 0.3, 0.6, 0.7]}, {"polygon": [[0, 0], [0, 0.3], [0.4, 0.3]]}],
+)
+def test_selection(scene, shape):
+    req = {"schema_version": 1, "diagram_uri": scene["diagram_uri"]} | shape
+    mask = execute("select", req)["artifacts"]["selection.png"]
+    data = scene | {
+        "highlights": [{"mask_uri": mask, "start_ms": 0, "end_ms": 180, "fade_ms": 0}]
+    }
+    assert "preview.png" in execute("plate", data)["artifacts"]
+    assert (
+        execute("select", req | {"point": [0.1, 0.2]})["error"]["code"] == "ERR_INVALID"
+    )
+
+
+def test_point(scene):
+    req = {"schema_version": 1, "diagram_uri": scene["diagram_uri"]}
+    assert "artifacts" in execute("select", req | {"point": [0.15, 0.23]})
+    assert (
+        execute("select", req | {"point": [0, 0]})["error"]["code"] == "ERR_MASK_EMPTY"
+    )
+
+
+@pytest.mark.parametrize("header,sep", [("WEBVTT\n\n", "."), ("1\n", ",")])
+def test_captions(scene, header, sep):
+    path = Path("inputs/cues")
+    path.write_text(header + f"00:00:00{sep}000 --> 00:00:00{sep}200\nCastle\nGate\n")
+    data = scene | {"captions_uri": "input://local/cues"}
+    out = execute("plate", data)
+    assert "Castle Gate" in artifact(out["artifacts"]["captions.vtt"]).read_text()
+    job = execute("animate", data)
+    path.write_text("broken")
+    assert work()
+    assert execute("status", job)["state"] == "succeeded"
+    assert execute("plate", data)["error"]["code"] == "ERR_INVALID"

@@ -17,15 +17,20 @@ class Interval(Model):
 
 
 class Cue(Interval):
-    text: str = Field(min_length=1, max_length=500)
+    text: str = Field(min_length=1, max_length=500, pattern=r"^[^<>\r\n]+$")
 
 
 class Highlight(Interval):
-    polygon: list[list[Unit]] = Field(min_length=3, max_length=128)
+    polygon: list[list[Unit]] | None = Field(None, min_length=3, max_length=128)
+    mask_uri: str | None = None
     fade_ms: int = Field(500, ge=0)
 
     @model_validator(mode="after")
     def simple(self):
+        if (self.polygon is None) == (self.mask_uri is None):
+            raise ValueError("one region required")
+        if self.mask_uri is not None:
+            return self
         points = self.polygon
         if any(len(p) != 2 for p in points) or len(set(map(tuple, points))) != len(
             points
@@ -144,10 +149,27 @@ class Plate:
             if not opacity:
                 continue
             mask = Image.new("L", im.size)
-            ImageDraw.Draw(mask).polygon(
-                [(x + a * size[0], y + b * size[1]) for a, b in region.polygon],
-                int(204 * opacity),
-            )
+            if region.mask_uri:
+                src = artifact(region.mask_uri)
+                if src.name != "selection.png":
+                    raise Failure("ERR_INVALID", "mask_uri")
+                import json
+
+                metadata = json.loads(src.with_name("manifest.json").read_text())
+                if metadata["selection"]["diagram_uri"] != s.diagram_uri:
+                    raise Failure("ERR_INVALID", "mask_uri")
+                with Image.open(src) as patch:
+                    mask.paste(
+                        patch.convert("L")
+                        .resize(size)
+                        .point(lambda v, amount=opacity: v * 0.8 * amount),
+                        (x, y),
+                    )
+            else:
+                ImageDraw.Draw(mask).polygon(
+                    [(x + a * size[0], y + b * size[1]) for a, b in region.polygon],
+                    int(204 * opacity),
+                )
             im.paste("#ffb84d", mask=mask.filter(ImageFilter.GaussianBlur(h / 60)))
             im.paste("#ff9d2e", mask=mask)
         im.paste(
@@ -175,14 +197,28 @@ class Plate:
         text(s.label, (w * 0.06, h * 0.91), "lm", h // 42, w * 0.88)
         for cue in s.cues:
             if s.burn_in and cue.start_ms <= t < cue.end_ms:
-                text(
-                    cue.text,
-                    (w * 0.5, h * (0.82 if s.label else 0.90)),
-                    "mm",
-                    h // 32,
-                    w * 0.86,
-                    True,
-                )
+                font = ImageFont.load_default(size=max(11, h // 32))
+                rows = [""]
+                for word in cue.text.split():
+                    trial = (rows[-1] + " " + word).strip()
+                    if draw.textlength(trial, font) > w * 0.86:
+                        rows.append(word)
+                    else:
+                        rows[-1] = trial
+                if len(rows) > 2 or not rows[0]:
+                    raise Failure("ERR_LAYOUT")
+                for idx, line in enumerate(rows):
+                    text(
+                        line,
+                        (
+                            w * 0.5,
+                            h * (0.80 if s.label else 0.89) + idx * max(16, h * 0.05),
+                        ),
+                        "mm",
+                        h // 32,
+                        w * 0.86,
+                        True,
+                    )
         return im
 
 
