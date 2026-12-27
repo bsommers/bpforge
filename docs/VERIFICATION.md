@@ -1,0 +1,13 @@
+# Verification
+
+Run the [README commands](../README.md) from the root. The installed harness checks structure only. Before M03 add mandatory offline fixture tests to the harness, then add integration, visual and performance checks as each capability lands. Never count missing local samples as a successful benchmark.
+
+## Image intake
+
+Keep originals in [inputs/](../inputs/README.md). For loose files inventory relative ID, content digest, format, oriented dimensions, scene family, lighting, intended use and permission status locally. Assign whole scene families to dev, test or bench before tuning. Keep crops, re-encodes and adjacent frames together. Deduplicate by digest and inspect similar views manually. Freeze a versioned local manifest in .artifacts/ with split, crop, masks, landmarks and expected exclusions. Record exclusions and reasons. If too few independent scenes exist, report exploratory results only.
+
+Use dev for preset changes. Reserve test for frozen comparisons. Review a contact sheet of source, masks, ink, navy composite and previous baseline at presentation size and 100%. Score roof continuity, open apertures, readable terrain depth, background cleanliness and callout legibility from 0 (broken) to 2 (clear), marking irrelevant dimensions explicitly. Require no zero and record reviewer, rationale and changes. Move any test example used for tuning into dev and replace it before the next evaluation.
+
+## Repeatability and performance
+
+Use generated, redistributable fixtures for mandatory tests. Keep local image reports private. Compare the same digest list, seed, preset and environment across revisions. Record CPU, RAM, OS, Python, lock digest, backend, thread count and revision. For bench use fixed aspect-fit 1080p canvases, one worker, one cold run and 20 warm uncached conversions per case. Include decode through durable PNG write. Report cold time, median, nearest-rank p95, peak RSS, failures and batch throughput separately. Run full-resolution stress cases separately. Block promotion on NFR-002 failure or unexplained visual regression.

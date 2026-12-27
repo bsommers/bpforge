@@ -1,0 +1,198 @@
+{
+  "M01": {
+    "objective": "Inventory",
+    "scope": "Inventory",
+    "dependencies": [],
+    "deliverables": [
+      "Inventory"
+    ],
+    "acceptance": [
+      "AC-001"
+    ],
+    "checks": [
+      "structure"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Inventory"
+    ]
+  },
+  "M02": {
+    "objective": "Plan",
+    "scope": "Plan",
+    "dependencies": [
+      "M01"
+    ],
+    "deliverables": [
+      "Plan"
+    ],
+    "acceptance": [
+      "AC-002"
+    ],
+    "checks": [
+      "structure"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Plan"
+    ]
+  },
+  "M03": {
+    "objective": "First usable ink",
+    "scope": "First usable ink",
+    "dependencies": [
+      "M02"
+    ],
+    "deliverables": [
+      "First usable ink"
+    ],
+    "acceptance": [
+      "AC-003"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  },
+  "M04": {
+    "objective": "Assisted conversion",
+    "scope": "Assisted conversion",
+    "dependencies": [
+      "M03"
+    ],
+    "deliverables": [
+      "Assisted conversion"
+    ],
+    "acceptance": [
+      "AC-004"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  },
+  "M05": {
+    "objective": "Agent and bulk workflow",
+    "scope": "Agent and bulk workflow",
+    "dependencies": [
+      "M03"
+    ],
+    "deliverables": [
+      "Agent and bulk workflow"
+    ],
+    "acceptance": [
+      "AC-005"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  },
+  "M06": {
+    "objective": "Section plates",
+    "scope": "Section plates",
+    "dependencies": [
+      "M03"
+    ],
+    "deliverables": [
+      "Section plates"
+    ],
+    "acceptance": [
+      "AC-006"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  },
+  "M07": {
+    "objective": "Editorial stills",
+    "scope": "Editorial stills",
+    "dependencies": [
+      "M04",
+      "M05",
+      "M06"
+    ],
+    "deliverables": [
+      "Editorial stills"
+    ],
+    "acceptance": [
+      "AC-007"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  },
+  "M08": {
+    "objective": "Motion",
+    "scope": "Motion",
+    "dependencies": [
+      "M07"
+    ],
+    "deliverables": [
+      "Motion"
+    ],
+    "acceptance": [
+      "AC-008"
+    ],
+    "checks": [
+      "structure",
+      "product",
+      "lint"
+    ],
+    "files": [],
+    "decisions": [],
+    "blockers": [],
+    "limitations": [],
+    "remaining": [
+      "Review acceptance evidence"
+    ]
+  }
+}

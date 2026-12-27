@@ -1,0 +1,19 @@
+[project]
+name = "bpforge"
+
+[checks.structure]
+command = ["@validate"]
+required = true
+
+[runner]
+model = "gpt-5"
+max_turns = 4
+
+[checks.product]
+command = [".venv/bin/python", "-m", "pytest", "-q"]
+required = true
+timeout_seconds = 180
+
+[checks.lint]
+command = [".venv/bin/ruff", "check", "src", "tests"]
+required = true
