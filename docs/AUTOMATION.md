@@ -85,3 +85,7 @@ Keep artifacts, originals and prompt text out of CI logs. No automatic cleanup, 
 ## Vision-guided conversion
 
 Request the MCP prompt `preserve_visible_structure` from a vision-capable client. The calling agent identifies visible parts from the authorized image and preview, compares baseline ink, proposes named regions, then inspects the result. If the client lacks vision, supply reviewed regions directly. See the [request example](USAGE.md#preserve-fine-structure). The same fields work in masks, convert and batch. A part label documents intent. Geometry, direction and strength control recovery. The renderer uses local image gradients and never sends images to a model. Ordinary CLI conversions do not run a vision agent.
+
+## Agent handoff across machines
+
+Record the Git revision, schema version, permitted request file, working directory convention, input fingerprints and last completed operation in the private project record. For batches include the original job ID and idempotency key. On the next machine inspect [the checkpoint](CHECKPOINT.md), sync the lock and run the generated demo. Confirm the original workspace is available before resolving an old URI or polling an existing job. If the workspace is missing, report that dependency explicitly. Avoid submitting a replacement job until the first outcome is known.

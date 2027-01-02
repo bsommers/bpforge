@@ -2,6 +2,8 @@
 
 Create editable monochrome ink, illustrated blueprint plates and silent annotated clips from local photographs or authored masks. Use the CLI from a terminal or pipeline, or connect an agent through the local MCP server.
 
+[Resume on another machine](docs/CHECKPOINT.md) · [Purpose](docs/PURPOSE.md) · [User guide](docs/USAGE.md) · [Worked examples](docs/EXAMPLES.md) · [Agent guide](docs/AUTOMATION.md)
+
 ## Rendered examples
 
 [Browse all 77 plates in the gallery](examples/gallery/README.md) or open `examples/gallery/index.html` after cloning to switch between seven paper styles and compare **Original edges** with guided detail. See [detail controls](docs/USAGE.md#preserve-fine-structure) and the [vision-agent workflow](docs/AUTOMATION.md#vision-guided-conversion).

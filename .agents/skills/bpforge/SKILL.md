@@ -18,3 +18,5 @@ Read docs/CORPUS.md. Use scripts/corpus.py with a new destination and scripts/au
 ## Vision-guided detail
 
 Use the preserve_visible_structure MCP prompt or docs/USAGE.md when a subject loses fine structure. Inspect the image and preview overlay. Compare visible parts, openings, repeated lines and supports with the baseline ink. Supply tight named structure boxes in normalized cropped coordinates, tuned by part. Review the pink box outlines, then inspect recovered ink for missing lines, doubled edges and texture. Use direction only for nearly horizontal or vertical groups. Prefer a corrected mask where the subject was clipped. Never guess absent parts or send images to another service. The gallery plans are specific to those source images.
+
+For a machine change, follow docs/CHECKPOINT.md. Verify the demo and workspace identity before resuming local jobs. Keep personal fixtures and farm access records outside Git.
