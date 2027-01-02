@@ -97,3 +97,7 @@ For example, save this request for a harp with strings near the center. Adapt th
 ```
 
 Run `bpforge masks --request harp.json` and inspect the pink boxes in overlay.png. Then run `bpforge convert --request harp.json`. Coordinates are fractions of the cropped image from the top left in left, top, right, bottom order. Use any direction for curves. Pick vertical or horizontal for strokes within roughly 27 degrees of that axis. Lower recovery if wood grain or highlights compete with the part. Check the [gallery settings](../examples/gallery/structure.json) for other examples. The gallery toggle compares complete recipes, so several controls can change together.
+
+## Continue a project elsewhere
+
+For a new workspace follow [the checkpoint](CHECKPOINT.md). For an existing illustration, bring the permitted inputs, masks and recipe together. Keep their relative paths intact. Recreate the preview, compare it at full size with the original and check warnings before committing to a batch. If you need to resume an existing queue, use [the coordinated restore procedure](SYSTEM.md). An artifact URI is meaningful only in the workspace that owns it.

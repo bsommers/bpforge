@@ -1,7 +1,7 @@
 ---
 status: in_progress
 next: "uv sync --locked && uv run --locked python -m pytest -q"
-date: 2026-12-27
+date: 2027-01-02
 ---
 
 # Session checkpoint · Blueprint Forge and build farm
@@ -20,17 +20,35 @@ uv run --offline --locked python examples/demo.py
 
 When codex-harness is on PATH also run uv run --locked codex-harness verify. Preserve required checks. Commit and push between verified phases. Keep tools, skills and human and agent guides current.
 
-## Verified implementation revisions
+## Resume on a new workstation
 
-| Repository | Revision | Evidence |
-|---|---|---|
-| bpforge | 556133d | 95 tests on Monster and through Monster on om1 and bigmac. [Four native CI runners passed](https://github.com/bsommers/bpforge/actions/runs/52063419818). The Mac harness passed. Farm hosts lacked the external harness. |
-| [AI-Dev-Build](https://github.com/bsommers/ai-dev-build) | d4385c8 | 21 tests and relay interface check. Single entry point for inventory, capability planning and registration. |
-| [Build Relay](https://github.com/bsommers/build-relay) | 8ac420b | 15 tests. Linux user service enabled and active. Pinned bpforge wheel job 798270a7ff5f425ca0cdd898aa735a6b succeeded. |
+Use Git and uv with Python 3.13. From a directory that does not already contain a bpforge checkout run
 
-The fleet recipe pins the tested application commit. A documentation checkpoint does not require repinning. On Monster, check ai-dev-build doctor and systemctl --user status build-relay-agent. Refresh with ai-dev-build refresh --remote when stale. Last healthy snapshot had three hosts, 16 VMs and 247 registered tools. VM internals remain unverified. Use scripts/verify-bpforge from the AI-Dev-Build checkout with an approved full SHA matching the local bpforge HEAD. This relays a Git bundle to the two authorized hosts. Direct private cloning failed on om1. An intermittent SSH outage recovered. Do not forward credentials.
+```sh
+git clone https://github.com/bsommers/bpforge.git
+cd bpforge
+git status -sb
+git log -1 --oneline
+uv sync --locked --python 3.13
+uv run --offline --locked python examples/demo.py
+uv run --offline --locked bpforge schema convert
+```
 
-All three projects have local MCP registrations and skills on Monster. RepoGraph was refreshed, ontology identifiers validated read-only and a Tier 4 snapshot exported locally. Keep the relay running. No permanent om1 installation yet. Windows, FreeBSD and macOS agents are future work. Keep Build Relay private pending history review because earlier commits contain deployment details. Settings and source pins live outside Git.
+Open the returned preview path. Compare the [gallery](../examples/gallery/README.md) or open examples/gallery/index.html offline. To work on an existing checkout, inspect uncommitted changes before switching to master and pulling with --ff-only. Never reset someone else's work.
+
+The January 2 checkpoint used implementation 43134bc. The generated tower produced both ink and a preview. All 119 product tests passed on macOS. CI checks Linux and macOS on Intel and ARM. The [verification guide](VERIFICATION.md) lists the gates. A development preview makes no guarantee of release readiness.
+
+## Which state moves with you?
+
+| Need | Source of truth |
+|---|---|
+| Source, schemas, tests, examples and documentation | Git master |
+| A new render | [User guide](USAGE.md) and [examples](EXAMPLES.md) |
+| A local batch, source photograph or artifact URI | Original workspace or a coordinated private restore following [the system guide](SYSTEM.md) |
+| An agent integration | [Automation](AUTOMATION.md) and the checked-in bpforge skill |
+| Farm workflow, placement or receipt | Authorized manager and its private operator handbook |
+
+Blueprint Forge runs independently of the farm. The farm's Linux and Apple silicon smoke tests check their execution environments. They do not establish product correctness. The approved wheel recipe has its own source pin. Keep that pin independent of documentation merges. Do not copy service credentials, build history or private topology into this public project.
 
 ## Next work
 

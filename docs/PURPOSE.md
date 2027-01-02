@@ -24,3 +24,7 @@ Use a [layer export](EXAMPLES.md) when another system owns the editorial timelin
 The result is an illustration. The tool cannot determine a hidden floor plan, exact scale or dimensions from a single image. A crop magnifies visible evidence. A section needs aligned masks authored from independent information. There is no prompt-to-image generator or automated historical identification. The sample Markdown prompts are design references.
 
 Good output preserves important silhouettes and apertures, keeps grain out of empty areas, reads at presentation size and can be regenerated. Quality review includes a human judgment. The acceptance register distinguishes measurable behavior from visual goals.
+
+## Choose the right starting point
+
+Use the [gallery](../examples/gallery/README.md) to compare treatments without setting up a workspace. Use [the demo](EXAMPLES.md) to check a new machine. Use [the photo workflow](USAGE.md) when you have an original and need reusable ink. For many inputs, use [the automation interface](AUTOMATION.md) and keep a durable record of requests and results. A successful build checks the software. Review the actual artwork before accepting fine lines, boundaries or annotations.

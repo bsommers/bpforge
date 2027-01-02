@@ -1,6 +1,6 @@
-# Project state · 2026-12-27
+# Project state · 2027-01-02
 
-Development preview on master in private bsommers/bpforge. The user authorized implementation, tests and phase pushes. Inputs, rendered artifacts and the original raw-spec/ and spec/ reference materials remain local. Repository root started without commits or CI.
+Development preview on master in public bsommers/bpforge. Approved gallery renders are tracked. Personal inputs, workspace outputs and reference material remain local. The January 2 handoff verified the demo and 119 tests on macOS at implementation revision 43134bc. See [the checkpoint](CHECKPOINT.md) for portable setup and the next evaluation tasks.
 
 ## Evidence
 
@@ -44,7 +44,7 @@ The additional mixed-batch regression injects ENOSPC during manifest publication
 
 The private showcase on the original Mac contains eleven subjects in seven styles. All 77 HTTP responses matched local PNGs. The [examples guide](EXAMPLES.md) includes regeneration and local serving instructions. The session service ends at logout. The static page works offline.
 
-The user authorized including the rendered showcase in the private repository. The root README links to a GitHub Markdown gallery, and examples/gallery/index.html switches styles offline. The 77 approved plates are an exception to local-only artifact storage. Source images, generated datasets and intermediate masks remain local.
+The user authorized including the rendered showcase in the repository before it became public. The root README links to a GitHub Markdown gallery, and examples/gallery/index.html switches styles offline. The 77 approved plates are an exception to local-only artifact storage. Source images, generated datasets and intermediate masks remain local.
 
 ## Structure-guided gallery
 

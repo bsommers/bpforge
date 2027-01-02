@@ -99,3 +99,15 @@ uv run --locked python -m http.server 8765 --bind 127.0.0.1 --directory .artifac
 ```
 
 Open <http://127.0.0.1:8765/> or open .artifacts/showcase/index.html directly. Select a paper style to switch all eleven subjects together. Open any plate at full size. Keep the source photos and development corpus local. If the session service is already running, skip the server command. Stop that service with `launchctl remove local.bpforge.showcase`.
+
+## Check a newly cloned workspace
+
+After the [demo](../examples/demo.py), run the following in the same directory.
+
+```sh
+uv run --offline --locked bpforge schema convert
+uv run --offline --locked bpforge convert --dry-run --request examples/convert.json
+uv run --offline --locked bpforge masks --request examples/convert.json
+```
+
+The first command describes request fields. The second checks the recipe shape. The third reads the generated inputs and produces mask diagnostics. If schema validation passes but the last command cannot find the image, check the working directory and the demo output before changing the recipe.
